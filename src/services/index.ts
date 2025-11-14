@@ -10,6 +10,7 @@ export { TeamService } from './TeamService';
 export { SubscriptionService } from './SubscriptionService';
 export { BillingService } from './BillingService';
 export { RoleService } from './RoleService';
+export { SocialLoginService } from './SocialLoginService';
 
 // Communication Services
 export { ContactService } from './ContactService';
@@ -79,11 +80,11 @@ export type {
     CreateTeamRequest,
     UpdateTeamRequest,
     TeamListQuery
-} from './TeamService'; e
-xport type {
+} from './TeamService';
+export type {
     CreateAutoReplyRequest,
-        UpdateAutoReplyRequest,
-        AutoReplyListQuery
+    UpdateAutoReplyRequest,
+    AutoReplyListQuery
 } from './AutoReplyService';
 
 export type {
@@ -109,8 +110,8 @@ export type {
     BillingDetails,
     TaxRateDetail,
     SubscriptionFeatureLimits
-} from './SubscriptionService'; exp
-ort type {
+} from './SubscriptionService'; 
+export type {
     CreateBillingTransactionRequest,
         BillingListQuery
 } from './BillingService';
@@ -121,3 +122,11 @@ export type {
     RoleListQuery,
     RoleWithPermissions
 } from './RoleService';
+
+export type {
+    SocialLoginConfig,
+    GoogleLoginConfig,
+    FacebookLoginConfig,
+    SocialUserProfile,
+    SocialLoginResult
+} from './SocialLoginService';
