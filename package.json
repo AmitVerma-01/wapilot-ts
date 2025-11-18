@@ -2,6 +2,7 @@
   "name": "wapilot-new-backend",
   "version": "1.0.0",
   "description": "Express TypeScript backend with development tools",
+  "type": "module",
   "main": "dist/index.js",
   "private": true,
   "scripts": {

@@ -1,6 +1,6 @@
-import { BaseService } from './BaseService';
-import { billing_transactions, Prisma } from '../generated/client';
-import { SubscriptionService } from './SubscriptionService';
+import { BaseService } from './BaseService.js';
+import { billing_transactions, Prisma } from '../generated/client.js';
+import { SubscriptionService } from './SubscriptionService.js';
 
 export interface CreateBillingTransactionRequest {
   uuid: string; // Organization UUID

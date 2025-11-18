@@ -1,5 +1,5 @@
-import { PrismaClient, Prisma } from '../generated/client';
-import prisma from '../config/db';
+import { PrismaClient, Prisma } from '../generated/client.js';
+import prisma from '../config/db.js';
 import crypto from 'crypto';
 
 export abstract class BaseService {

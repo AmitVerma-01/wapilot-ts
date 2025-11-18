@@ -1,5 +1,5 @@
-import { BaseService } from './BaseService';
-import { chat_media, chat_media_location, Prisma } from '../generated/client';
+import { BaseService } from './BaseService.js';
+import { chat_media, chat_media_location, Prisma } from '../generated/client.js';
 import * as fs from 'fs';
 import * as path from 'path';
 

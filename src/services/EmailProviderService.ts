@@ -1,5 +1,5 @@
 import nodemailer from 'nodemailer';
-import { BaseService } from './BaseService';
+import { BaseService } from './BaseService.js';
 
 export interface EmailOptions {
   to: string;

@@ -1,5 +1,5 @@
-import { BaseService } from './BaseService';
-import { roles, role_permissions, modules, Prisma } from '../generated/client';
+import { BaseService } from './BaseService.js';
+import { roles, role_permissions, modules, Prisma } from '../generated/client.js';
 
 export interface CreateRoleRequest {
   name: string;

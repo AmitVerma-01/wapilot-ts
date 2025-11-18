@@ -1,8 +1,8 @@
-import { BaseService } from './BaseService';
-import { users, Prisma } from '../generated/client';
+import { BaseService } from './BaseService.js';
+import { users, Prisma } from '../generated/client.js';
 import bcrypt from 'bcrypt';
 import crypto from 'crypto';
-import { EmailService } from './EmailService';
+import { EmailService } from './EmailService.js';
 
 export interface CreateUserRequest {
   first_name: string;

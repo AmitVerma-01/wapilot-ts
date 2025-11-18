@@ -1,5 +1,5 @@
-import { BaseService } from './BaseService';
-import { campaigns, campaign_logs, Prisma } from '../generated/client';
+import { BaseService } from './BaseService.js';
+import { campaigns, campaign_logs, Prisma } from '../generated/client.js';
 
 export interface CreateCampaignRequest {
   organization_id: number;

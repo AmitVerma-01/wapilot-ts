@@ -1,10 +1,10 @@
 import { Request, Response } from 'express';
 import bcrypt from 'bcrypt';
-import { AuthService, UserService, TeamService, SocialLoginService } from '../services';
-import { PasswordResetService } from '../services/PasswordResetService';
-import { TwoFactorEmailService } from '../services/TwoFactorEmailService';
-import { PrismaClient } from '../generated/client';
-import { sendApiResponse } from '../utils/ApiResponse';
+import { AuthService, UserService, TeamService, SocialLoginService } from '../services/index.js';
+import { PasswordResetService } from '../services/PasswordResetService.js';
+import { TwoFactorEmailService } from '../services/TwoFactorEmailService.js';
+import { PrismaClient } from '../generated/client.js';
+import { sendApiResponse } from '../utils/ApiResponse.js';
 import speakeasy from 'speakeasy';
 import { EmailVerificationService } from '../services/EmailVerificationService.js';
 

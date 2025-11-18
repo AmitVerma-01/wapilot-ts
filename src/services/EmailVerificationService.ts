@@ -1,6 +1,6 @@
-import { BaseService } from './BaseService';
-import { EmailService } from './EmailService';
-import { EmailTemplateService } from './EmailTemplateService';
+import { BaseService } from './BaseService.js';
+import { EmailService } from './EmailService.js';
+import { EmailTemplateService } from './EmailTemplateService.js';
 import crypto from 'crypto';
 
 export interface VerificationCode {

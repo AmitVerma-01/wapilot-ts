@@ -1,5 +1,5 @@
-import { BaseService } from './BaseService';
-import { subscriptions, billing_invoices } from '../generated/client';
+import { BaseService } from './BaseService.js';
+import { subscriptions, billing_invoices } from '../generated/client.js';
 
 export interface BillingDetails {
   isTaxInclusive: boolean;

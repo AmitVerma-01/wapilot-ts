@@ -8,7 +8,7 @@ import {
   CampaignService,
   SettingService,
   TeamService,
-} from '../services';
+} from '../services/index.js';
 
 // Example usage of the converted TypeScript services
 

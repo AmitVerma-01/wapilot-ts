@@ -1,5 +1,5 @@
-import { BaseService } from './BaseService';
-import { settings } from '../generated/client';
+import { BaseService } from './BaseService.js';
+import { settings } from '../generated/client.js';
 
 export interface UpdateSettingsRequest {
   [key: string]: any;

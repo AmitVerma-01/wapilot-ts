@@ -1,5 +1,5 @@
-import { BaseService } from './BaseService';
-import { contacts, Prisma } from '../generated/client';
+import { BaseService } from './BaseService.js';
+import { contacts, Prisma } from '../generated/client.js';
 
 export interface CreateContactRequest {
   organization_id: number;

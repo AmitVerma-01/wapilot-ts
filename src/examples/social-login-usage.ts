@@ -1,4 +1,4 @@
-import { SocialLoginService } from '../services';
+import { SocialLoginService } from '../services/index.js';
 
 /**
  * Example usage of SocialLoginService

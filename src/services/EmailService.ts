@@ -1,5 +1,5 @@
-import { BaseService } from './BaseService';
-import { email_logs, email_templates, Prisma } from '../generated/client';
+import { BaseService } from './BaseService.js';
+import { email_logs, email_templates, Prisma } from '../generated/client.js';
 
 export interface CreateEmailLogRequest {
   user_id?: number;

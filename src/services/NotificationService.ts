@@ -1,5 +1,5 @@
-import { BaseService } from './BaseService';
-import { notifications, Prisma } from '../generated/client';
+import { BaseService } from './BaseService.js';
+import { notifications, Prisma } from '../generated/client.js';
 
 export interface CreateNotificationRequest {
   user_id: bigint;

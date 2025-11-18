@@ -1,5 +1,5 @@
-import { BaseService } from './BaseService';
-import { templates, Prisma } from '../generated/client';
+import { BaseService } from './BaseService.js';
+import { templates, Prisma } from '../generated/client.js';
 
 export interface CreateTemplateRequest {
   organization_id: bigint;

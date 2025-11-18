@@ -1,6 +1,6 @@
-import { BaseService } from './BaseService';
-import { auto_replies, chats, Prisma } from '../generated/client';
-import { WhatsAppService } from './WhatsAppService';
+import { BaseService } from './BaseService.js';
+import { auto_replies, chats, Prisma } from '../generated/client.js';
+import { WhatsAppService } from './WhatsAppService.js';
 
 export interface CreateAutoReplyRequest {
   organization_id: number;

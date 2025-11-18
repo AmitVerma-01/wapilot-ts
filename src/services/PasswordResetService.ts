@@ -1,5 +1,5 @@
-import { BaseService } from './BaseService';
-import { users } from '../generated/client';
+import { BaseService } from './BaseService.js';
+import { users } from '../generated/client.js';
 import bcrypt from 'bcrypt';
 import crypto from 'crypto';
 

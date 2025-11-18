@@ -1,5 +1,5 @@
-import { BaseService } from './BaseService';
-import { chats, Prisma } from '../generated/client';
+import { BaseService } from './BaseService.js';
+import { chats, Prisma } from '../generated/client.js';
 
 export interface CreateChatRequest {
   organization_id: number;
