@@ -1,5 +1,5 @@
 import { BaseService } from './BaseService';
-import { organizations, teams, users, Prisma } from '../generated/client';
+import { organizations, Prisma } from '../generated/client';
 
 export interface CreateOrganizationRequest {
   name: string;

@@ -1,5 +1,5 @@
 import { createWhatsAppServiceFromEnv } from '../services/ServiceProvider.js';
-import { WhatsAppConfig } from '../types/whatsapp.js';
+// import { WhatsAppConfig } from '../types/whatsapp.js';
 
 // Example usage of the WhatsApp service
 export async function exampleWhatsAppUsage() {
@@ -68,15 +68,14 @@ export async function exampleWhatsAppUsage() {
 
 // Example of creating service with custom configuration
 export function createCustomWhatsAppService() {
-  const customConfig: WhatsAppConfig = {
-    accessToken: 'your-access-token',
-    apiVersion: 'v17.0',
-    appId: 'your-app-id',
-    phoneNumberId: 'your-phone-number-id',
-    wabaId: 'your-waba-id',
-    organizationId: 'your-org-id',
-  };
-
+  // const customConfig: WhatsAppConfig = {
+  //   accessToken: 'your-access-token',
+  //   apiVersion: 'v17.0',
+  //   appId: 'your-app-id',
+  //   phoneNumberId: 'your-phone-number-id',
+  //   wabaId: 'your-waba-id',
+  //   organizationId: 'your-org-id',
+  // };
   // You would need to implement your own service provider with actual dependencies
   // const service = WhatsAppServiceProvider.createWhatsAppService(customConfig);
   // return service;

@@ -1,5 +1,5 @@
 import { BaseService } from './BaseService';
-import { settings, Prisma } from '../generated/client';
+import { settings } from '../generated/client';
 
 export interface UpdateSettingsRequest {
   [key: string]: any;

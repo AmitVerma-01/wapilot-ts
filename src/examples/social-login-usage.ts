@@ -105,7 +105,7 @@ async function socialLoginExamples() {
     // ============================================
     console.log('\nUnlinking social account...');
 
-    const unlinkedUser = await socialLoginService.unlinkSocialAccount(userId, 'facebook');
+    // const unlinkedUser = await socialLoginService.unlinkSocialAccount(userId, 'facebook');
     console.log('Social account unlinked');
 
     // ============================================
@@ -133,7 +133,7 @@ export const socialLoginRoutes = {
    * GET /auth/google
    * Redirect user to Google OAuth page
    */
-  async googleLogin(req: any, res: any) {
+  async googleLogin(_req: any, res: any) {
     const socialLoginService = new SocialLoginService();
     const authUrl = await socialLoginService.getGoogleAuthUrl();
     res.redirect(authUrl);
@@ -173,7 +173,7 @@ export const socialLoginRoutes = {
    * GET /auth/facebook
    * Redirect user to Facebook OAuth page
    */
-  async facebookLogin(req: any, res: any) {
+  async facebookLogin(_req: any, res: any) {
     const socialLoginService = new SocialLoginService();
     const authUrl = await socialLoginService.getFacebookAuthUrl();
     res.redirect(authUrl);
@@ -263,7 +263,7 @@ export const socialLoginRoutes = {
    * GET /auth/social/providers
    * Get list of enabled social login providers
    */
-  async getEnabledProviders(req: any, res: any) {
+  async getEnabledProviders(_req: any, res: any) {
     try {
       const socialLoginService = new SocialLoginService();
       const providers = await socialLoginService.getEnabledProviders();

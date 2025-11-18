@@ -1,5 +1,5 @@
 import { BaseService } from './BaseService';
-import { users, organizations, teams, subscriptions, settings, Prisma } from '../generated/client';
+import { users, Prisma } from '../generated/client';
 import bcrypt from 'bcrypt';
 import crypto from 'crypto';
 import { EmailService } from './EmailService';
@@ -134,121 +134,124 @@ export class UserService extends BaseService {
    * Create a new user
    */
   async store(request: CreateUserRequest, createdBy?: bigint): Promise<users> {
-    const newUser = await this.transaction(async tx => {
-      // Check if email already exists
-      const existingUser = await tx.users.findFirst({
-        where: {
-          email: request.email,
-          deleted_at: null,
-        },
-      });
+    const newUser = await this.transaction(
+      async tx => {
+        // Check if email already exists
+        const existingUser = await tx.users.findFirst({
+          where: {
+            email: request.email,
+            deleted_at: null,
+          },
+        });
 
-      if (existingUser) {
-        throw new Error('Email already exists');
-      }
+        if (existingUser) {
+          throw new Error('Email already exists');
+        }
 
-      // Determine role
-      const role =
-        this.role === 'user' ? 'user' : await this.getRoleNameFromUuid(request.role || '');
+        // Determine role
+        const role =
+          this.role === 'user' ? 'user' : await this.getRoleNameFromUuid(request.role || '');
 
-      // Hash password
-      const hashedPassword = await bcrypt.hash(request.password, 10);
+        // Hash password
+        const hashedPassword = await bcrypt.hash(request.password, 10);
 
-      // Format phone number if provided
-      let formattedPhone = request.phone || null;
-      // TODO: Implement phone formatting using a library like libphonenumber-js
-      // Example: formattedPhone = parsePhoneNumber(request.phone).format('E.164');
+        // Format phone number if provided
+        let formattedPhone = request.phone || null;
+        // TODO: Implement phone formatting using a library like libphonenumber-js
+        // Example: formattedPhone = parsePhoneNumber(request.phone).format('E.164');
 
-      // Create address JSON
-      const address = JSON.stringify({
-        street: request.street || null,
-        city: request.city || null,
-        state: request.state || null,
-        zip: request.zip || null,
-        country: request.country || null,
-      });
+        // Create address JSON
+        const address = JSON.stringify({
+          street: request.street || null,
+          city: request.city || null,
+          state: request.state || null,
+          zip: request.zip || null,
+          country: request.country || null,
+        });
 
-      // Create user
-      const newUser = await tx.users.create({
-        data: {
-          first_name: request.first_name,
-          last_name: request.last_name || null,
-          email: request.email,
-          avatar: request.avatar || null,
-          role,
-          phone: formattedPhone,
-          address,
-          password: hashedPassword,
-          created_at: new Date(),
-          updated_at: new Date(),
-        },
-      });
-
-      // If user role and organization name provided, create organization
-      if (this.role === 'user' && request.organization_name) {
-        const timestamp = new Date()
-          .toISOString()
-          .replace(/[-:T.]/g, '')
-          .slice(0, 14);
-        const randomString = crypto.randomUUID().slice(0, 4);
-        const userId = newUser.id;
-        const creator = createdBy || newUser.id;
-
-        // Create Organization
-        const newOrganization = await tx.organizations.create({
+        // Create user
+        const newUser = await tx.users.create({
           data: {
-            uuid: this.generateUuid(),
-            identifier: `${timestamp}${userId}${randomString}`,
-            name: request.organization_name,
-            created_by: creator,
+            first_name: request.first_name,
+            last_name: request.last_name || null,
+            email: request.email,
+            avatar: request.avatar || null,
+            role,
+            phone: formattedPhone,
+            address,
+            password: hashedPassword,
             created_at: new Date(),
             updated_at: new Date(),
           },
         });
 
-        // Create Team
-        await tx.teams.create({
-          data: {
-            uuid: this.generateUuid(),
-            organization_id: newOrganization.id,
-            user_id: userId,
-            role: 'owner',
-            status: 'active',
-            created_by: creator,
-            created_at: new Date(),
-            updated_at: new Date(),
-          },
-        });
+        // If user role and organization name provided, create organization
+        if (this.role === 'user' && request.organization_name) {
+          const timestamp = new Date()
+            .toISOString()
+            .replace(/[-:T.]/g, '')
+            .slice(0, 14);
+          const randomString = crypto.randomUUID().slice(0, 4);
+          const userId = newUser.id;
+          const creator = createdBy || newUser.id;
 
-        // Get trial period setting
-        const trialSetting = await tx.settings.findFirst({
-          where: { key: 'trial_period' },
-        });
+          // Create Organization
+          const newOrganization = await tx.organizations.create({
+            data: {
+              uuid: this.generateUuid(),
+              identifier: `${timestamp}${userId}${randomString}`,
+              name: request.organization_name,
+              created_by: creator,
+              created_at: new Date(),
+              updated_at: new Date(),
+            },
+          });
 
-        const hasTrial = trialSetting && trialSetting.value && parseInt(trialSetting.value) > 0;
-        const trialDays = hasTrial ? parseInt(trialSetting.value!) : 0;
+          // Create Team
+          await tx.teams.create({
+            data: {
+              uuid: this.generateUuid(),
+              organization_id: newOrganization.id,
+              user_id: userId,
+              role: 'owner',
+              status: 'active',
+              created_by: creator,
+              created_at: new Date(),
+              updated_at: new Date(),
+            },
+          });
 
-        // Create Subscription
-        const validUntil = hasTrial
-          ? new Date(Date.now() + trialDays * 24 * 60 * 60 * 1000)
-          : new Date();
+          // Get trial period setting
+          const trialSetting = await tx.settings.findFirst({
+            where: { key: 'trial_period' },
+          });
 
-        await tx.subscriptions.create({
-          data: {
-            uuid: this.generateUuid(),
-            organization_id: newOrganization.id,
-            status: hasTrial ? 'trial' : 'active',
-            plan_id: null,
-            start_date: new Date(),
-            valid_until: validUntil,
-            created_at: new Date(),
-            updated_at: new Date(),
-          },
-        });
-      }
+          const hasTrial = trialSetting && trialSetting.value && parseInt(trialSetting.value) > 0;
+          const trialDays = hasTrial ? parseInt(trialSetting.value!) : 0;
 
-      return newUser;
-    });
+          // Create Subscription
+          const validUntil = hasTrial
+            ? new Date(Date.now() + trialDays * 24 * 60 * 60 * 1000)
+            : new Date();
+
+          await tx.subscriptions.create({
+            data: {
+              uuid: this.generateUuid(),
+              organization_id: newOrganization.id,
+              status: hasTrial ? 'trial' : 'active',
+              plan_id: null,
+              start_date: new Date(),
+              valid_until: validUntil,
+              created_at: new Date(),
+              updated_at: new Date(),
+            },
+          });
+        }
+
+        return newUser;
+      },
+      { isolationLevel: 'Serializable', maxWait: 50000, timeout: 60000 }
+    );
 
     // Send registration email OUTSIDE transaction to avoid timeout
     try {

@@ -5,76 +5,76 @@ import { WhatsAppConfig } from '../types/whatsapp.js';
 class DatabaseService {
   // This should be your Prisma client or database service
   contact = {
-    async findFirst(where: any) {
+    async findFirst(_where: any) {
       // TODO: Implement with your database
       throw new Error('Not implemented');
     },
   };
 
   chat = {
-    async create(data: any) {
+    async create(_data: any) {
       // TODO: Implement with your database
       throw new Error('Not implemented');
     },
-    async findFirst(where: any) {
+    async findFirst(_where: any) {
       // TODO: Implement with your database
       throw new Error('Not implemented');
     },
   };
 
   template = {
-    async findFirst(where: any) {
+    async findFirst(_where: any) {
       // TODO: Implement with your database
       throw new Error('Not implemented');
     },
-    async create(data: any) {
+    async create(_data: any) {
       // TODO: Implement with your database
       throw new Error('Not implemented');
     },
-    async update(where: any, data: any) {
+    async update(_where: any, _data: any) {
       // TODO: Implement with your database
       throw new Error('Not implemented');
     },
   };
 
   chatMedia = {
-    async create(data: any) {
+    async create(_data: any) {
       // TODO: Implement with your database
       throw new Error('Not implemented');
     },
   };
 
   campaign = {
-    async findFirst(where: any) {
+    async findFirst(_where: any) {
       // TODO: Implement with your database
       throw new Error('Not implemented');
     },
   };
 
   organization = {
-    async findFirst(where: any) {
+    async findFirst(_where: any) {
       // TODO: Implement with your database
       throw new Error('Not implemented');
     },
-    async update(where: any, data: any) {
+    async update(_where: any, _data: any) {
       // TODO: Implement with your database
       throw new Error('Not implemented');
     },
   };
 
   setting = {
-    async findFirst(where: any) {
+    async findFirst(_where: any) {
       // TODO: Implement with your database
       throw new Error('Not implemented');
     },
   };
 
   chatLog = {
-    async create(data: any) {
+    async create(_data: any) {
       // TODO: Implement with your database
       throw new Error('Not implemented');
     },
-    async findFirst(where: any) {
+    async findFirst(_where: any) {
       // TODO: Implement with your database
       throw new Error('Not implemented');
     },
@@ -102,17 +102,18 @@ class CacheService {
   }
 }
 
-class StorageService {
-  async store(file: any, path: string): Promise<string> {
-    // TODO: Implement file storage (AWS S3, local storage, etc.)
-    throw new Error('Not implemented');
-  }
+// Commented out as it's not currently used
+// class StorageService {
+//   async store(_file: any, _path: string): Promise<string> {
+//     // TODO: Implement file storage (AWS S3, local storage, etc.)
+//     throw new Error('Not implemented');
+//   }
 
-  url(path: string): string {
-    // TODO: Implement URL generation for stored files
-    throw new Error('Not implemented');
-  }
-}
+//   url(_path: string): string {
+//     // TODO: Implement URL generation for stored files
+//     throw new Error('Not implemented');
+//   }
+// }
 
 export class WhatsAppServiceProvider {
   private static instance: WhatsAppService;
@@ -123,15 +124,13 @@ export class WhatsAppServiceProvider {
       const eventService = new EventService();
       const webhookService = new WebhookService();
       const cacheService = new CacheService();
-      const storageService = new StorageService();
 
       this.instance = new WhatsAppService(
         config,
         db,
         eventService,
         webhookService,
-        cacheService,
-        storageService
+        cacheService
       );
     }
 

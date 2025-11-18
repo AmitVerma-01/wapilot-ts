@@ -14,8 +14,6 @@ import {
   HeaderConfig,
   TemplateRequest,
   BusinessProfileRequest,
-  MediaUploadResponse,
-  FileUpload,
 } from '../types/whatsapp.js';
 
 // TODO: Import these from your database/ORM layer
@@ -67,18 +65,17 @@ interface CacheService {
 }
 
 // TODO: Import this from your storage service
-interface StorageService {
-  store(file: any, path: string): Promise<string>;
-  url(path: string): string;
-}
+// interface StorageService {
+//   store(file: any, path: string): Promise<string>;
+//   url(path: string): string;
+// }
 
 export class WhatsAppService {
-  private accessToken: string;
-  private apiVersion: string;
-  private appId: string;
-  private phoneNumberId: string;
-  private organizationId: string;
-  private wabaId: string;
+  private readonly accessToken: string;
+  private readonly apiVersion: string;
+  private readonly phoneNumberId: string;
+  private readonly organizationId: string;
+  private readonly wabaId: string;
 
   // TODO: Inject these dependencies through constructor or DI container
   constructor(
@@ -86,12 +83,10 @@ export class WhatsAppService {
     private db: DatabaseService,
     private eventService: EventService,
     private webhookService: WebhookService,
-    private cacheService: CacheService,
-    private storageService: StorageService
+    private cacheService: CacheService
   ) {
     this.accessToken = config.accessToken;
     this.apiVersion = config.apiVersion;
-    this.appId = config.appId;
     this.phoneNumberId = config.phoneNumberId;
     this.wabaId = config.wabaId;
     this.organizationId = config.organizationId;
@@ -103,7 +98,7 @@ export class WhatsAppService {
   private async configureBroadcasting(): Promise<void> {
     // TODO: Implement pusher configuration
     // This would replace the Laravel Config::set functionality
-    const pusherSettings = await Promise.all([
+    await Promise.all([
       this.db.setting.findFirst({ where: { key: 'pusher_app_key' } }),
       this.db.setting.findFirst({ where: { key: 'pusher_app_secret' } }),
       this.db.setting.findFirst({ where: { key: 'pusher_app_id' } }),
@@ -299,8 +294,7 @@ export class WhatsAppService {
     contactUuid: string,
     mediaType: string,
     mediaFileName: string,
-    // mediaFilePath: string,
-    mediaUrl: string,
+    _mediaUrl: string,
     location: string,
     caption?: string,
     transcription?: string
@@ -319,7 +313,7 @@ export class WhatsAppService {
       to: contact.phone,
       type: mediaType,
       [mediaType]: {
-        link: mediaUrl,
+        link: _mediaUrl,
       },
     };
 
@@ -335,15 +329,15 @@ export class WhatsAppService {
 
     if (responseObject.success) {
       const wamId = responseObject.data.messages[0].id;
-      const contentType = await this.getContentTypeFromUrl(mediaUrl);
+      const contentType = await this.getContentTypeFromUrl(_mediaUrl);
       const mediaData = this.formatMediaResponse(
         wamId,
-        mediaUrl,
+        _mediaUrl,
         mediaType,
         contentType,
         transcription
       );
-      const mediaSize = await this.getMediaSizeInBytesFromUrl(mediaUrl);
+      const mediaSize = await this.getMediaSizeInBytesFromUrl(_mediaUrl);
 
       const chat = await this.db.chat.create({
         organization_id: contact.organization_id,
@@ -354,9 +348,9 @@ export class WhatsAppService {
         status: 'sent',
       });
 
-      const media = await this.db.chatMedia.create({
+      await this.db.chatMedia.create({
         name: mediaFileName,
-        path: mediaUrl,
+        path: _mediaUrl,
         location: location,
         type: contentType || 'unknown',
         size: mediaSize || 0,
@@ -566,37 +560,38 @@ export class WhatsAppService {
     return {};
   }
 
-  private getMediaIdFromCampaign(campaignId: string): string | undefined {
+  private getMediaIdFromCampaign(_campaignId: string): string | undefined {
     // TODO: Implement campaign media ID extraction
     return undefined;
   }
 
-  private buildCampaignTemplateChatMessage(templateMetadata: any, contactUuid: string): string {
+  private buildCampaignTemplateChatMessage(_templateMetadata: any, _contactUuid: string): string {
     // TODO: Implement campaign template message building
     return JSON.stringify({});
   }
 
-  private async buildTemplateChatMessage(templateContent: any, contact: Contact): Promise<string> {
+  private async buildTemplateChatMessage(_templateContent: any, _contact: Contact): Promise<string> {
     // TODO: Implement template message building
     return JSON.stringify({});
   }
 
-  private getParameters(contact: Contact, parameter: string): string {
-    switch (parameter) {
-      case 'first name':
-        return contact.first_name;
-      case 'last name':
-        return contact.last_name;
-      case 'name':
-        return `${contact.first_name} ${contact.last_name}`;
-      case 'email':
-        return contact.email || '';
-      case 'phone':
-        return contact.phone;
-      default:
-        return '';
-    }
-  }
+  // Helper method to get contact parameters for template replacement
+  // private getParameters(contact: Contact, parameter: string): string {
+  //   switch (parameter) {
+  //     case 'first name':
+  //       return contact.first_name;
+  //     case 'last name':
+  //       return contact.last_name;
+  //     case 'name':
+  //       return `${contact.first_name} ${contact.last_name}`;
+  //     case 'email':
+  //       return contact.email || '';
+  //     case 'phone':
+  //       return contact.phone;
+  //     default:
+  //       return '';
+  //   }
+  // }
 
   private async getContentTypeFromUrl(url: string): Promise<string | null> {
     try {
@@ -610,7 +605,7 @@ export class WhatsAppService {
 
   private formatMediaResponse(
     wamId: string,
-    mediaUrl: string,
+    _mediaUrl: string,
     mediaType: string,
     contentType: string | null,
     transcription?: string

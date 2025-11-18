@@ -18,16 +18,18 @@ const PORT = process.env.PORT || 3000;
 
 // Middleware
 app.use(helmet()); // Security headers
-app.use(cors({
-  origin: (origin, callback) => {
-    // Allow all origins in development
-    callback(null, true);
-  },
-  credentials: true, // Allow cookies
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
-  exposedHeaders: ['set-cookie']
-})); // Enable CORS
+app.use(
+  cors({
+    origin: (_origin, callback) => {
+      // Allow all origins in development
+      callback(null, true);
+    },
+    credentials: true, // Allow cookies
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+    exposedHeaders: ['set-cookie'],
+  }) // Enable CORS
+);
 app.use(morgan('combined')); // Logging
 app.use(express.json({ limit: '10mb' })); // Parse JSON bodies
 app.use(express.urlencoded({ extended: true })); // Parse URL-encoded bodies
@@ -49,12 +51,12 @@ app.use(
 );
 
 // Debug middleware to log session info
-app.use((req, res, next) => {
+app.use((req, _res, next) => {
   console.log('📋 Session Debug:', {
     sessionID: req.sessionID,
     hasSession: !!req.session,
     sessionData: req.session,
-    cookies: req.headers.cookie
+    cookies: req.headers.cookie,
   });
   next();
 });

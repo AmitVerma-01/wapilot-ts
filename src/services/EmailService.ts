@@ -160,7 +160,7 @@ export class EmailService extends BaseService {
       where: { id },
       data: {
         subject: request.subject ?? template.subject,
-        body: request.body ?? template.body,
+        body: request.body ? Buffer.from(request.body) : template.body,
         updated_at: new Date(),
         updated_by: updatedBy,
       },

@@ -1,20 +1,5 @@
 import { BaseService } from './BaseService';
-import {
-  subscriptions,
-  subscription_plans,
-  billing_invoices,
-  billing_transactions,
-  billing_credits,
-  billing_tax_rates,
-  tax_rates,
-  teams,
-  settings,
-  auto_replies,
-  contacts,
-  campaigns,
-  chats,
-  Prisma,
-} from '../generated/client';
+import { subscriptions, billing_invoices } from '../generated/client';
 
 export interface BillingDetails {
   isTaxInclusive: boolean;
@@ -76,7 +61,7 @@ export class SubscriptionService extends BaseService {
    * Store/create subscription
    */
   async store(
-    paymentMethod: string,
+    _paymentMethod: string,
     organizationId: string,
     planId: string,
     userId: string
@@ -254,7 +239,7 @@ export class SubscriptionService extends BaseService {
         }
 
         await tx.subscriptions.update({
-          where: { organization_id: BigInt(organizationId) },
+          where: { id: BigInt(organizationId) },
           data: {
             plan_id: BigInt(planId),
             start_date: new Date(),
@@ -277,7 +262,7 @@ export class SubscriptionService extends BaseService {
     selectedPlanId: string
   ): Promise<BillingDetails> {
     const currentSubscription = await this.db.subscriptions.findFirst({
-      where: { organization_id: BigInt(organizationId) },
+      where: { id: BigInt(organizationId) },
     });
 
     if (!currentSubscription) {

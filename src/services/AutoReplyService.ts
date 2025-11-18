@@ -1,12 +1,5 @@
 import { BaseService } from './BaseService';
-import {
-  auto_replies,
-  chats,
-  contacts,
-  organizations,
-  settings,
-  Prisma,
-} from '../generated/client';
+import { auto_replies, chats, Prisma } from '../generated/client';
 import { WhatsAppService } from './WhatsAppService';
 
 export interface CreateAutoReplyRequest {
@@ -189,7 +182,7 @@ export class AutoReplyService extends BaseService {
   private async replySequence(
     organizationId: number,
     chat: chats,
-    isNewContact: boolean
+    _isNewContact: boolean
   ): Promise<boolean> {
     const organization = await this.db.organizations.findFirst({
       where: { id: BigInt(organizationId) },
@@ -218,7 +211,7 @@ export class AutoReplyService extends BaseService {
     // Define sequence functions
     const sequenceFunctions: Record<string, () => Promise<boolean>> = {
       'Basic Replies': () => this.handleBasicReplies(chat),
-      'Automated Flows': () => this.handleAutomatedFlows(organizationId, chat, isNewContact),
+      'Automated Flows': () => this.handleAutomatedFlows(),
       'AI Reply Assistant': () => this.handleAIReplyAssistant(chat),
     };
 
@@ -267,7 +260,7 @@ export class AutoReplyService extends BaseService {
   /**
    * Handle AI reply assistant (placeholder for AI module)
    */
-  private async handleAIReplyAssistant(chat: chats): Promise<boolean> {
+  private async handleAIReplyAssistant(_chat: chats): Promise<boolean> {
     // TODO: Implement AI response service integration
     // This would require the IntelliReply module
     return false;
@@ -276,11 +269,10 @@ export class AutoReplyService extends BaseService {
   /**
    * Handle automated flows (placeholder for FlowBuilder module)
    */
-  private async handleAutomatedFlows(
-    organizationId: number,
-    chat: chats,
-    isNewContact: boolean
-  ): Promise<boolean> {
+  private async handleAutomatedFlows() // organizationId: number,
+    // chat: chats,
+    // isNewContact: boolean
+    : Promise<boolean> {
     // TODO: Implement FlowBuilder service integration
     // This would require the FlowBuilder module
     return false;
@@ -407,10 +399,9 @@ export class AutoReplyService extends BaseService {
       throw new Error('Organization not found');
     }
 
-    const config = organization.metadata ? JSON.parse(organization.metadata) : {};
-    const whatsappConfig = config.whatsapp || {};
-
     // TODO: Initialize WhatsApp service with proper configuration
+    // const config = organization.metadata ? JSON.parse(organization.metadata) : {};
+    // const whatsappConfig = config.whatsapp || {};
     // This would need to be integrated with your WhatsAppService
     throw new Error('WhatsApp service initialization not implemented');
   }

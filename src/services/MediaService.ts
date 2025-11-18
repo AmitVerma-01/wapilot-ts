@@ -1,5 +1,5 @@
 import { BaseService } from './BaseService';
-import { chat_media, Prisma } from '../generated/client';
+import { chat_media, chat_media_location, Prisma } from '../generated/client';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -15,7 +15,7 @@ export interface MediaUploadResult {
   name: string;
   path: string;
   url: string;
-  location: 'local' | 'aws';
+  location: chat_media_location;
   type: string;
   size: string;
 }
@@ -25,7 +25,7 @@ export interface MediaListQuery {
   page?: number;
   limit?: number;
   type?: string;
-  location?: 'local' | 'aws';
+  location?: chat_media_location;
 }
 
 export class MediaService extends BaseService {
@@ -80,20 +80,20 @@ export class MediaService extends BaseService {
       const useS3 = process.env.USE_S3_STORAGE === 'true';
       let filePath: string;
       let fileUrl: string;
-      let location: 'local' | 'aws';
+      let location: chat_media_location;
 
       if (useS3) {
         // Upload to AWS S3
         const result = await this.uploadToS3(request);
         filePath = result.path;
         fileUrl = result.url;
-        location = 'aws';
+        location = chat_media_location.amazon;
       } else {
         // Upload to local storage
         const result = await this.uploadToLocal(request);
         filePath = result.path;
         fileUrl = result.url;
-        location = 'local';
+        location = chat_media_location.local;
       }
 
       // Get file size
@@ -162,12 +162,12 @@ export class MediaService extends BaseService {
   /**
    * Upload file to AWS S3
    */
-  private async uploadToS3(request: UploadMediaRequest): Promise<{ path: string; url: string }> {
+  private async uploadToS3(_request: UploadMediaRequest): Promise<{ path: string; url: string }> {
     // TODO: Implement AWS S3 upload
     // This would require AWS SDK integration
 
-    const organizationPath = request.organizationId ? `/${request.organizationId}` : '';
-    const s3Path = `uploads/media/send${organizationPath}/${request.fileName}`;
+    // const organizationPath = request.organizationId ? `/${request.organizationId}` : '';
+    // const s3Path = `uploads/media/send${organizationPath}/${request.fileName}`;
 
     // Placeholder implementation
     throw new Error('S3 upload not implemented yet. Please implement AWS SDK integration.');
@@ -239,7 +239,7 @@ export class MediaService extends BaseService {
         if (fs.existsSync(filePath)) {
           fs.unlinkSync(filePath);
         }
-      } else if (media.location === 'aws') {
+      } else if (media.location === 'amazon') {
         // TODO: Delete from S3
         // const s3 = new AWS.S3();
         // await s3.deleteObject({
@@ -270,7 +270,7 @@ export class MediaService extends BaseService {
 
     if (media.location === 'local') {
       return `${process.env.APP_URL || 'http://localhost:3000'}/public/${media.path}`;
-    } else if (media.location === 'aws') {
+    } else if (media.location === 'amazon') {
       // For S3, you might want to generate a signed URL or return the public URL
       return `https://${process.env.AWS_BUCKET}.s3.${process.env.AWS_REGION}.amazonaws.com/${media.path}`;
     }
@@ -316,7 +316,7 @@ export class MediaService extends BaseService {
           where: { location: 'local' },
         }),
         this.db.chat_media.count({
-          where: { location: 'aws' },
+          where: { location: 'amazon' },
         }),
         this.db.chat_media.count({
           where: { type: { contains: 'image' } },

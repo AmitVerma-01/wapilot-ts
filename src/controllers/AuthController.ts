@@ -5,6 +5,8 @@ import { PasswordResetService } from '../services/PasswordResetService';
 import { TwoFactorEmailService } from '../services/TwoFactorEmailService';
 import { PrismaClient } from '../generated/client';
 import { sendApiResponse } from '../utils/ApiResponse';
+import speakeasy from 'speakeasy';
+import { EmailVerificationService } from '../services/EmailVerificationService.js';
 
 const prisma = new PrismaClient();
 const tfaEmailService = new TwoFactorEmailService();
@@ -249,7 +251,8 @@ export class AuthController {
       verified = true;
     } else if (user.tfa_secret) {
       // If email verification failed, try app-based 2FA (Google Authenticator)
-      const speakeasy = require('speakeasy');
+      // fix
+      // ts-ignore
       verified = speakeasy.totp.verify({
         secret: user.tfa_secret,
         encoding: 'base32',
@@ -592,11 +595,7 @@ export class AuthController {
 
       if (config?.value === '1') {
         // Send email verification code
-        const { EmailVerificationService } = await import(
-          '../services/EmailVerificationService.js'
-        );
         const verificationService = new EmailVerificationService();
-
         const codeSent = await verificationService.sendVerificationCode(user.id, user.email);
 
         if (codeSent) {
@@ -931,12 +930,14 @@ export class AuthController {
     }
 
     // Destroy the session
-    req.session.destroy((err: any) => {
+    req.session.destroy((err: Error) => {
       if (err) {
         console.error('❌ Session destruction error:', err);
         return sendApiResponse(res, 500, { message: 'Logout failed', error: err.message });
       }
       console.log('✅ Session destroyed successfully for user:', userId);
+      // Clear cookies
+      res.clearCookie('connect.sid');
       return sendApiResponse(res, 200, { message: 'Logout successful', redirect: '/login' });
     });
   }

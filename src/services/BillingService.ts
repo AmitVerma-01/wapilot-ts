@@ -1,12 +1,5 @@
 import { BaseService } from './BaseService';
-import {
-  billing_transactions,
-  billing_credits,
-  billing_debits,
-  billing_payments,
-  organizations,
-  Prisma,
-} from '../generated/client';
+import { billing_transactions, Prisma } from '../generated/client';
 import { SubscriptionService } from './SubscriptionService';
 
 export interface CreateBillingTransactionRequest {

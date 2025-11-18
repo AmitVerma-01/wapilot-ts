@@ -1,5 +1,5 @@
 import { BaseService } from './BaseService';
-import { roles, role_permissions, modules, users, Prisma } from '../generated/client';
+import { roles, role_permissions, modules, Prisma } from '../generated/client';
 
 export interface CreateRoleRequest {
   name: string;
@@ -396,10 +396,12 @@ export class RoleService extends BaseService {
     // Convert permissions to the expected format
     const permissions: Record<string, Record<string, boolean>> = {};
     sourceRole.role_permissions.forEach(permission => {
-      if (!permissions[permission.module]) {
-        permissions[permission.module] = {};
+      if (permission.module && permission.action) {
+        if (!permissions[permission.module]) {
+          permissions[permission.module] = {};
+        }
+        permissions[permission.module]![permission.action] = true;
       }
-      permissions[permission.module][permission.action] = true;
     });
 
     return await this.store({

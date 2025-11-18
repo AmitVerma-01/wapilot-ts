@@ -1,5 +1,5 @@
 import { BaseService } from './BaseService';
-import { chats, contacts, chat_media, Prisma } from '../generated/client';
+import { chats, Prisma } from '../generated/client';
 
 export interface CreateChatRequest {
   organization_id: number;

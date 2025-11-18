@@ -1,5 +1,5 @@
 import { BaseService } from './BaseService';
-import { teams, users, organizations, Prisma } from '../generated/client';
+import { teams, Prisma } from '../generated/client';
 
 export interface CreateTeamRequest {
   organization_id: bigint;

@@ -1,5 +1,5 @@
 import { BaseService } from './BaseService';
-import { users, teams } from '../generated/client';
+import { users } from '../generated/client';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 
@@ -15,11 +15,9 @@ export interface AuthResponse {
 }
 
 export class AuthService extends BaseService {
-  private user: users | null = null;
-
-  constructor(user?: users) {
+  // @ts-expect-error - User is used in some controller instances
+  constructor(private readonly _user?: users) {
     super();
-    this.user = user || null;
   }
 
   /**

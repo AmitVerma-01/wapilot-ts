@@ -8,13 +8,6 @@ import {
   CampaignService,
   SettingService,
   TeamService,
-  SubscriptionService,
-  BillingService,
-  RoleService,
-  AutoReplyService,
-  NotificationService,
-  EmailService,
-  MediaService,
 } from '../services';
 
 // Example usage of the converted TypeScript services
@@ -54,7 +47,8 @@ async function exampleUsage() {
     console.log('Found organizations:', organizations.length);
 
     if (organizations.length > 0) {
-      const orgId = organizations[0].id;
+      // fixme: type error
+      const orgId = organizations[0]!.id;
 
       // Contact Management
       const contactService = new ContactService();
@@ -103,7 +97,7 @@ async function exampleUsage() {
       console.log('Created template:', newTemplate.id);
 
       // Campaign Management
-      const campaignService = new CampaignService();
+      // const campaignService = new CampaignService();
       // Note: You would need to create a contact group first
       // const newCampaign = await campaignService.store({
       //   organization_id: Number(orgId),

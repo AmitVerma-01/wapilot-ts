@@ -1,5 +1,5 @@
 import { BaseService } from './BaseService';
-import { contacts, contact_groups, Prisma } from '../generated/client';
+import { contacts, Prisma } from '../generated/client';
 
 export interface CreateContactRequest {
   organization_id: number;
