@@ -51,51 +51,57 @@ This directory contains all the converted PHP services to TypeScript, using Pris
    - Permission assignments
    - Module-based permissions
 
+10. **SocialLoginService** - Social authentication (Google, Facebook)
+    - OAuth configuration management
+    - Social login flow handling
+    - User creation/linking with social accounts
+    - Provider status checking
+
 ### Communication Services
 
-10. **ContactService** - Contact management
+11. **ContactService** - Contact management
     - Contact CRUD operations
     - Contact groups and favorites
     - Search and filtering
 
-11. **ChatService** - Chat message management
+12. **ChatService** - Chat message management
     - Message CRUD operations
     - Conversation handling
     - Read status management
 
-12. **TemplateService** - WhatsApp template management
+13. **TemplateService** - WhatsApp template management
     - Template CRUD operations
     - Template approval workflow
     - Multi-language support
 
-13. **CampaignService** - Marketing campaign management
+14. **CampaignService** - Marketing campaign management
     - Campaign CRUD operations
     - Campaign scheduling
     - Campaign logging and statistics
 
-14. **WhatsAppService** - WhatsApp API integration
+15. **WhatsAppService** - WhatsApp API integration
     - Message sending (text, media, templates)
     - Business profile management
     - Media handling
 
-15. **AutoReplyService** - Automated response system
+16. **AutoReplyService** - Automated response system
     - Auto-reply rule management
     - Message matching and triggering
     - Multi-language support with Arabic handling
 
 ### Utility Services
 
-16. **NotificationService** - User notifications
+17. **NotificationService** - User notifications
     - Notification CRUD operations
     - Bulk notifications
     - Read status management
 
-17. **EmailService** - Email management
+18. **EmailService** - Email management
     - Email logging and tracking
     - Template management
     - Email queue processing
 
-18. **MediaService** - File upload and management
+19. **MediaService** - File upload and management
     - Local and S3 storage support
     - File type handling
     - Media statistics

@@ -16,7 +16,7 @@ export class EmailVerificationService extends BaseService {
   private templateService: EmailTemplateService;
   // Store verification codes temporarily (in production, use Redis or database)
   private codes: Map<string, VerificationCode> = new Map();
-  
+
   constructor() {
     super();
     this.emailService = new EmailService();
@@ -53,7 +53,7 @@ export class EmailVerificationService extends BaseService {
         email,
         userId,
         expiresAt,
-        attempts: 0
+        attempts: 0,
       });
 
       // Load template with fallback
@@ -81,10 +81,13 @@ export class EmailVerificationService extends BaseService {
         </div>
       `;
 
-      const template = await this.templateService.loadTemplate('email-verification', fallbackTemplate);
+      const template = await this.templateService.loadTemplate(
+        'email-verification',
+        fallbackTemplate
+      );
       const message = this.templateService.replacePlaceholders(template, {
         CODE: code,
-        EMAIL: email
+        EMAIL: email,
       });
 
       // Send email
@@ -92,9 +95,9 @@ export class EmailVerificationService extends BaseService {
       const emailLog = await this.emailService.store({
         recipient: email,
         subject,
-        message
+        message,
       });
-      
+
       // Send the email immediately
       await this.emailService.sendEmail(emailLog);
 
@@ -109,7 +112,11 @@ export class EmailVerificationService extends BaseService {
   /**
    * Send email verification link (alternative method)
    */
-  async sendVerificationLink(userId: bigint, email: string, baseUrl: string): Promise<string | null> {
+  async sendVerificationLink(
+    userId: bigint,
+    email: string,
+    baseUrl: string
+  ): Promise<string | null> {
     try {
       const token = this.generateToken();
       const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
@@ -121,7 +128,7 @@ export class EmailVerificationService extends BaseService {
         email,
         userId,
         expiresAt,
-        attempts: 0
+        attempts: 0,
       });
 
       const verificationUrl = `${baseUrl}/api/auth/verify-email?token=${token}`;
@@ -150,18 +157,21 @@ export class EmailVerificationService extends BaseService {
         </div>
       `;
 
-      const template = await this.templateService.loadTemplate('email-verification-link', fallbackTemplate);
+      const template = await this.templateService.loadTemplate(
+        'email-verification-link',
+        fallbackTemplate
+      );
       const message = this.templateService.replacePlaceholders(template, {
         VERIFICATION_URL: verificationUrl,
-        EMAIL: email
+        EMAIL: email,
       });
 
       const emailLog = await this.emailService.store({
         recipient: email,
         subject: 'Verify Your Email Address',
-        message
+        message,
       });
-      
+
       // Send the email immediately
       await this.emailService.sendEmail(emailLog);
 
@@ -183,7 +193,7 @@ export class EmailVerificationService extends BaseService {
     console.log(`🔍 Verifying email code for ${email}:`, {
       providedCode: code,
       storedCode: storedCode?.code,
-      hasStoredCode: !!storedCode
+      hasStoredCode: !!storedCode,
     });
 
     if (!storedCode) {
@@ -205,7 +215,10 @@ export class EmailVerificationService extends BaseService {
     // Verify code
     if (storedCode.code !== code) {
       storedCode.attempts++;
-      return { valid: false, message: `Invalid code. ${5 - storedCode.attempts} attempts remaining.` };
+      return {
+        valid: false,
+        message: `Invalid code. ${5 - storedCode.attempts} attempts remaining.`,
+      };
     }
 
     // Code is valid - remove it
@@ -232,11 +245,11 @@ export class EmailVerificationService extends BaseService {
 
     // Token is valid - remove it
     this.codes.delete(key);
-    return { 
-      valid: true, 
-      message: 'Email verified successfully.', 
+    return {
+      valid: true,
+      message: 'Email verified successfully.',
       userId: storedToken.userId,
-      email: storedToken.email
+      email: storedToken.email,
     };
   }
 
@@ -246,14 +259,14 @@ export class EmailVerificationService extends BaseService {
   async resendCode(email: string): Promise<boolean> {
     const key = email.toLowerCase();
     const existing = this.codes.get(key);
-    
+
     if (!existing) {
       return false;
     }
 
     // Delete old code
     this.codes.delete(key);
-    
+
     // Send new code
     return await this.sendVerificationCode(existing.userId, email);
   }
@@ -271,13 +284,13 @@ export class EmailVerificationService extends BaseService {
   hasValidCode(email: string): boolean {
     const key = email.toLowerCase();
     const storedCode = this.codes.get(key);
-    
+
     if (!storedCode) return false;
     if (new Date() > storedCode.expiresAt) {
       this.codes.delete(key);
       return false;
     }
-    
+
     return true;
   }
 }

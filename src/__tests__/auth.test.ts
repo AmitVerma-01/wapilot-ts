@@ -10,9 +10,7 @@ describe('Auth API Tests', () => {
 
   describe('GET /api/auth/login', () => {
     it('should return login form with company config', async () => {
-      const response = await request(app)
-        .get('/api/auth/login')
-        .expect(200);
+      const response = await request(app).get('/api/auth/login').expect(200);
 
       expect(response.body).toHaveProperty('page', 'login');
       expect(response.body).toHaveProperty('companyConfig');
@@ -21,9 +19,7 @@ describe('Auth API Tests', () => {
 
   describe('GET /api/auth/register', () => {
     it('should return registration form with company config', async () => {
-      const response = await request(app)
-        .get('/api/auth/register')
-        .expect(200);
+      const response = await request(app).get('/api/auth/register').expect(200);
 
       expect(response.body).toHaveProperty('page', 'register');
       expect(response.body).toHaveProperty('companyConfig');
@@ -39,14 +35,14 @@ describe('Auth API Tests', () => {
           last_name: 'User',
           email: testEmail,
           password: testPassword,
-          organization_name: 'Test Organization'
+          organization_name: 'Test Organization',
         })
         .expect(200);
 
       expect(response.body).toHaveProperty('message');
       expect(response.body).toHaveProperty('user');
       expect(response.body.user).toHaveProperty('email', testEmail);
-      
+
       // Save session cookie if provided
       if (response.headers['set-cookie']) {
         sessionCookie = response.headers['set-cookie'][0];
@@ -58,7 +54,7 @@ describe('Auth API Tests', () => {
         .post('/api/auth/register')
         .send({
           first_name: 'Test',
-          email: testEmail
+          email: testEmail,
         })
         .expect(400);
 
@@ -73,7 +69,7 @@ describe('Auth API Tests', () => {
           last_name: 'User',
           email: 'invalid-email',
           password: testPassword,
-          organization_name: 'Test Org'
+          organization_name: 'Test Org',
         })
         .expect(400);
 
@@ -88,7 +84,7 @@ describe('Auth API Tests', () => {
           last_name: 'User',
           email: testEmail,
           password: testPassword,
-          organization_name: 'Test Organization'
+          organization_name: 'Test Organization',
         })
         .expect(409);
 
@@ -101,7 +97,7 @@ describe('Auth API Tests', () => {
       const response = await request(app)
         .post('/api/auth/verify-email')
         .send({
-          email: testEmail
+          email: testEmail,
         })
         .expect(400);
 
@@ -113,7 +109,7 @@ describe('Auth API Tests', () => {
         .post('/api/auth/verify-email')
         .send({
           email: testEmail,
-          code: '000000'
+          code: '000000',
         })
         .expect(401);
 
@@ -126,7 +122,7 @@ describe('Auth API Tests', () => {
       const response = await request(app)
         .post('/api/auth/verify-email/resend')
         .send({
-          email: testEmail
+          email: testEmail,
         })
         .expect(200);
 
@@ -145,10 +141,7 @@ describe('Auth API Tests', () => {
 
   describe('POST /api/auth/login', () => {
     it('should fail with missing credentials', async () => {
-      const response = await request(app)
-        .post('/api/auth/login')
-        .send({})
-        .expect(400);
+      const response = await request(app).post('/api/auth/login').send({}).expect(400);
 
       expect(response.body).toHaveProperty('message', 'Email and password are required');
     });
@@ -158,7 +151,7 @@ describe('Auth API Tests', () => {
         .post('/api/auth/login')
         .send({
           email: 'nonexistent@example.com',
-          password: 'wrongpassword'
+          password: 'wrongpassword',
         })
         .expect(401);
 
@@ -171,13 +164,13 @@ describe('Auth API Tests', () => {
         .send({
           email: testEmail,
           password: testPassword,
-          remember: false
+          remember: false,
         })
         .expect(200);
 
       expect(response.body).toHaveProperty('message');
       expect(response.body).toHaveProperty('redirect', '/tfa');
-      
+
       // Save session cookie for TFA
       if (response.headers['set-cookie']) {
         sessionCookie = response.headers['set-cookie'][0];
@@ -187,9 +180,7 @@ describe('Auth API Tests', () => {
 
   describe('GET /api/auth/tfa', () => {
     it('should fail without TFA session', async () => {
-      const response = await request(app)
-        .get('/api/auth/tfa')
-        .expect(401);
+      const response = await request(app).get('/api/auth/tfa').expect(401);
 
       expect(response.body).toHaveProperty('message', 'TFA session not found');
     });
@@ -209,9 +200,7 @@ describe('Auth API Tests', () => {
 
   describe('POST /api/auth/tfa/resend', () => {
     it('should fail without TFA session', async () => {
-      const response = await request(app)
-        .post('/api/auth/tfa/resend')
-        .expect(401);
+      const response = await request(app).post('/api/auth/tfa/resend').expect(401);
 
       expect(response.body).toHaveProperty('message', 'TFA session not found');
     });
@@ -265,9 +254,7 @@ describe('Auth API Tests', () => {
 
   describe('POST /api/auth/logout', () => {
     it('should logout successfully', async () => {
-      const response = await request(app)
-        .post('/api/auth/logout')
-        .expect(200);
+      const response = await request(app).post('/api/auth/logout').expect(200);
 
       expect(response.body).toHaveProperty('message', 'Logout successful');
       expect(response.body).toHaveProperty('redirect', '/login');

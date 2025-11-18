@@ -14,7 +14,7 @@ export class TwoFactorEmailService extends BaseService {
   private templateService: EmailTemplateService;
   // Store codes temporarily (in production, use Redis or database)
   private codes: Map<string, TwoFactorCode> = new Map();
-  
+
   constructor() {
     super();
     this.emailService = new EmailService();
@@ -42,7 +42,7 @@ export class TwoFactorEmailService extends BaseService {
       this.codes.set(key, {
         code,
         expiresAt,
-        attempts: 0
+        attempts: 0,
       });
 
       // Load template with fallback
@@ -72,7 +72,7 @@ export class TwoFactorEmailService extends BaseService {
 
       const template = await this.templateService.loadTemplate('2fa-code', fallbackTemplate);
       const message = this.templateService.replacePlaceholders(template, {
-        CODE: code
+        CODE: code,
       });
 
       // Send email
@@ -80,9 +80,9 @@ export class TwoFactorEmailService extends BaseService {
       const emailLog = await this.emailService.store({
         recipient: email,
         subject,
-        message
+        message,
       });
-      
+
       // Send the email immediately
       await this.emailService.sendEmail(emailLog);
 
@@ -105,7 +105,7 @@ export class TwoFactorEmailService extends BaseService {
       providedCode: code,
       storedCode: storedCode?.code,
       hasStoredCode: !!storedCode,
-      allKeys: Array.from(this.codes.keys())
+      allKeys: Array.from(this.codes.keys()),
     });
 
     if (!storedCode) {
@@ -127,7 +127,10 @@ export class TwoFactorEmailService extends BaseService {
     // Verify code
     if (storedCode.code !== code) {
       storedCode.attempts++;
-      return { valid: false, message: `Invalid code. ${5 - storedCode.attempts} attempts remaining.` };
+      return {
+        valid: false,
+        message: `Invalid code. ${5 - storedCode.attempts} attempts remaining.`,
+      };
     }
 
     // Code is valid - remove it
@@ -141,7 +144,7 @@ export class TwoFactorEmailService extends BaseService {
   async resendCode(userId: bigint, email: string): Promise<boolean> {
     // Delete old code
     this.codes.delete(`${userId}`);
-    
+
     // Send new code
     return await this.sendCode(userId, email);
   }
@@ -159,13 +162,13 @@ export class TwoFactorEmailService extends BaseService {
   hasValidCode(userId: bigint): boolean {
     const key = `${userId}`;
     const storedCode = this.codes.get(key);
-    
+
     if (!storedCode) return false;
     if (new Date() > storedCode.expiresAt) {
       this.codes.delete(key);
       return false;
     }
-    
+
     return true;
   }
 }

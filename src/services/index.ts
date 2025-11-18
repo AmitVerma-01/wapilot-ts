@@ -31,104 +31,77 @@ export { MediaService } from './MediaService';
 export { WhatsAppServiceProvider } from './ServiceProvider';
 
 // Types
-export type {
-    AuthRequest,
-    AuthResponse
-} from './AuthService';
+export type { AuthRequest, AuthResponse } from './AuthService';
+
+export type { CreateUserRequest, UpdateUserRequest, UserListQuery } from './UserService';
 
 export type {
-    CreateUserRequest,
-    UpdateUserRequest,
-    UserListQuery
-} from './UserService';
-
-export type {
-    CreateOrganizationRequest,
-    UpdateOrganizationRequest,
-    OrganizationListQuery
+  CreateOrganizationRequest,
+  UpdateOrganizationRequest,
+  OrganizationListQuery,
 } from './OrganizationService';
 
 export type {
-    CreateContactRequest,
-    UpdateContactRequest,
-    ContactListQuery
+  CreateContactRequest,
+  UpdateContactRequest,
+  ContactListQuery,
 } from './ContactService';
 
-export type {
-    CreateChatRequest,
-    UpdateChatRequest,
-    ChatListQuery
-} from './ChatService';
+export type { CreateChatRequest, UpdateChatRequest, ChatListQuery } from './ChatService';
 
 export type {
-    CreateTemplateRequest,
-    UpdateTemplateRequest,
-    TemplateListQuery
+  CreateTemplateRequest,
+  UpdateTemplateRequest,
+  TemplateListQuery,
 } from './TemplateService';
 
 export type {
-    CreateCampaignRequest,
-    UpdateCampaignRequest,
-    CampaignListQuery
-} from './CampaignService'; export
-    type {
-    UpdateSettingsRequest,
-    MailConfig,
-    AWSConfig,
-    TrialLimits
-} from './SettingService';
+  CreateCampaignRequest,
+  UpdateCampaignRequest,
+  CampaignListQuery,
+} from './CampaignService';
+export type { UpdateSettingsRequest, MailConfig, AWSConfig, TrialLimits } from './SettingService';
 
+export type { CreateTeamRequest, UpdateTeamRequest, TeamListQuery } from './TeamService';
 export type {
-    CreateTeamRequest,
-    UpdateTeamRequest,
-    TeamListQuery
-} from './TeamService';
-export type {
-    CreateAutoReplyRequest,
-    UpdateAutoReplyRequest,
-    AutoReplyListQuery
+  CreateAutoReplyRequest,
+  UpdateAutoReplyRequest,
+  AutoReplyListQuery,
 } from './AutoReplyService';
 
 export type {
-    CreateNotificationRequest,
-    UpdateNotificationRequest,
-    NotificationListQuery
+  CreateNotificationRequest,
+  UpdateNotificationRequest,
+  NotificationListQuery,
 } from './NotificationService';
 
 export type {
-    CreateEmailLogRequest,
-    UpdateEmailTemplateRequest,
-    EmailListQuery,
-    EmailTemplateListQuery
+  CreateEmailLogRequest,
+  UpdateEmailTemplateRequest,
+  EmailListQuery,
+  EmailTemplateListQuery,
 } from './EmailService';
 
-export type {
-    UploadMediaRequest,
-    MediaUploadResult,
-    MediaListQuery
-} from './MediaService';
+export type { UploadMediaRequest, MediaUploadResult, MediaListQuery } from './MediaService';
 
 export type {
-    BillingDetails,
-    TaxRateDetail,
-    SubscriptionFeatureLimits
-} from './SubscriptionService'; 
-export type {
-    CreateBillingTransactionRequest,
-        BillingListQuery
-} from './BillingService';
+  BillingDetails,
+  TaxRateDetail,
+  SubscriptionFeatureLimits,
+} from './SubscriptionService';
+export type { CreateBillingTransactionRequest, BillingListQuery } from './BillingService';
 
 export type {
-    CreateRoleRequest,
-    UpdateRoleRequest,
-    RoleListQuery,
-    RoleWithPermissions
+  CreateRoleRequest,
+  UpdateRoleRequest,
+  RoleListQuery,
+  RoleWithPermissions,
 } from './RoleService';
 
 export type {
-    SocialLoginConfig,
-    GoogleLoginConfig,
-    FacebookLoginConfig,
-    SocialUserProfile,
-    SocialLoginResult
+  SocialLoginConfig,
+  GoogleLoginConfig,
+  FacebookLoginConfig,
+  SocialUserProfile,
+  SocialLoginResult,
 } from './SocialLoginService';

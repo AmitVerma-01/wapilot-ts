@@ -4,6 +4,7 @@ import { AuthService, UserService, TeamService, SocialLoginService } from '../se
 import { PasswordResetService } from '../services/PasswordResetService';
 import { TwoFactorEmailService } from '../services/TwoFactorEmailService';
 import { PrismaClient } from '../generated/client';
+import { sendApiResponse } from '../utils/ApiResponse';
 
 const prisma = new PrismaClient();
 const tfaEmailService = new TwoFactorEmailService();
@@ -33,10 +34,20 @@ export class AuthController {
   }
 
   async showLoginForm(_req: Request, res: Response): Promise<void> {
-    const keys = ['logo', 'company_name', 'address', 'email', 'phone', 'socials', 'trial_period', 'allow_facebook_login', 'allow_google_login'];
-    
+    const keys = [
+      'logo',
+      'company_name',
+      'address',
+      'email',
+      'phone',
+      'socials',
+      'trial_period',
+      'allow_facebook_login',
+      'allow_google_login',
+    ];
+
     const settings = await prisma.settings.findMany({
-      where: { key: { in: keys } }
+      where: { key: { in: keys } },
     });
 
     const companyConfig: Record<string, string> = {};
@@ -46,31 +57,29 @@ export class AuthController {
       }
     });
 
-    res.json({ page: 'login', companyConfig });
+    return sendApiResponse(res, 200, { page: 'login', companyConfig });
   }
 
   async login(req: Request, res: Response): Promise<void> {
     console.log('🔑 Login attempt:', { email: req.body.email, sessionID: req.sessionID });
-    
+
     const { email, password, remember } = req.body as LoginRequestBody;
 
     // Validate input
     if (!email || !password) {
-      res.status(400).json({ message: 'Email and password are required' });
-      return;
+      return sendApiResponse(res, 400, { message: 'Email and password are required' });
     }
 
     const user = await prisma.users.findFirst({
       where: {
         email,
-        deleted_at: null
-      }
+        deleted_at: null,
+      },
     });
 
     if (!user) {
       console.log('❌ User not found:', email);
-      res.status(401).json({ message: 'Invalid credentials' });
-      return;
+      return sendApiResponse(res, 401, { message: 'Invalid credentials' });
     }
 
     console.log('✅ User found:', { id: user.id, email: user.email });
@@ -78,60 +87,60 @@ export class AuthController {
     // Verify password
     if (!user.password) {
       console.log('❌ User has no password set');
-      res.status(401).json({ message: 'Invalid credentials' });
-      return;
+      return sendApiResponse(res, 401, { message: 'Invalid credentials' });
     }
 
     const passwordMatch = await bcrypt.compare(password, user.password);
     if (!passwordMatch) {
       console.log('❌ Password mismatch for user:', email);
-      res.status(401).json({ message: 'Invalid credentials' });
-      return;
+      return sendApiResponse(res, 401, { message: 'Invalid credentials' });
     }
 
     console.log('✅ Password verified for user:', email);
 
     // Check if 2FA addon is active (commented out for testing)
     const addon = await prisma.addons.findFirst({
-      where: { name: 'Google Authenticator' }
+      where: { name: 'Google Authenticator' },
     });
 
-    if (user.tfa && addon?.is_active) { // Enable for testing
-    console.log('🔒 Checking 2FA requirement...');
-    // if (true) {
+    if (user.tfa && addon?.is_active) {
+      // Enable for testing
+      console.log('🔒 Checking 2FA requirement...');
+      // if (true) {
       console.log('🔐 2FA required - setting session data');
       req.session.tfa = user.id.toString();
       req.session.remember = remember;
 
-      console.log('🔐 Setting TFA session:', { userId: user.id.toString(), sessionID: req.sessionID });
+      console.log('🔐 Setting TFA session:', {
+        userId: user.id.toString(),
+        sessionID: req.sessionID,
+      });
 
       // Send 2FA code via email
       const emailSent = await tfaEmailService.sendCode(user.id, user.email);
-      
+
       if (!emailSent) {
-        res.status(500).json({ message: 'Failed to send 2FA code. Please try again.' });
-        return;
+        return sendApiResponse(res, 500, { message: 'Failed to send 2FA code. Please try again.' });
       }
 
       // Ensure session is saved before responding
       req.session.save((err: Error | null) => {
         if (err) {
           console.error('Session save error:', err);
-          res.status(500).json({ message: 'Session error. Please try again.' });
-          return;
+          return sendApiResponse(res, 500, { message: 'Session error. Please try again.' });
         }
 
         console.log('✅ TFA session saved successfully:', {
           sessionID: req.sessionID,
           tfa: req.session.tfa,
           remember: req.session.remember,
-          cookie: req.session.cookie
+          cookie: req.session.cookie,
         });
-        res.json({ 
-          message: 'Two-factor authentication code sent to your email', 
+        return sendApiResponse(res, 200, {
+          message: 'Two-factor authentication code sent to your email',
           redirect: '/tfa',
           email: user.email.replace(/(.{2})(.*)(@.*)/, '$1***$3'), // Mask email
-          sessionId: req.sessionID // Send session ID for debugging
+          sessionId: req.sessionID, // Send session ID for debugging
         });
       });
       return;
@@ -146,10 +155,20 @@ export class AuthController {
       return;
     }
 
-    const keys = ['logo', 'company_name', 'address', 'email', 'phone', 'socials', 'trial_period', 'allow_facebook_login', 'allow_google_login'];
-    
+    const keys = [
+      'logo',
+      'company_name',
+      'address',
+      'email',
+      'phone',
+      'socials',
+      'trial_period',
+      'allow_facebook_login',
+      'allow_google_login',
+    ];
+
     const settings = await prisma.settings.findMany({
-      where: { key: { in: keys } }
+      where: { key: { in: keys } },
     });
 
     const companyConfig: Record<string, string> = {};
@@ -159,37 +178,34 @@ export class AuthController {
       }
     });
 
-    res.json({ page: 'tfa', companyConfig });
+    return sendApiResponse(res, 200, { page: 'tfa', companyConfig });
   }
 
   async tfaResend(req: Request, res: Response): Promise<void> {
     const userId = req.session.tfa;
 
     if (!userId) {
-      res.status(401).json({ message: 'TFA session not found' });
-      return;
+      return sendApiResponse(res, 401, { message: 'TFA session not found' });
     }
 
     const user = await prisma.users.findUnique({
-      where: { id: BigInt(userId) }
+      where: { id: BigInt(userId) },
     });
 
     if (!user) {
-      res.status(404).json({ message: 'User not found' });
-      return;
+      return sendApiResponse(res, 404, { message: 'User not found' });
     }
 
     // Resend code
     const emailSent = await tfaEmailService.resendCode(user.id, user.email);
-    
+
     if (!emailSent) {
-      res.status(500).json({ message: 'Failed to resend 2FA code. Please try again.' });
-      return;
+      return sendApiResponse(res, 500, { message: 'Failed to resend 2FA code. Please try again.' });
     }
 
-    res.json({ 
+    return sendApiResponse(res, 200, {
       message: 'New 2FA code sent to your email',
-      email: user.email.replace(/(.{2})(.*)(@.*)/, '$1***$3')
+      email: user.email.replace(/(.{2})(.*)(@.*)/, '$1***$3'),
     });
   }
 
@@ -205,27 +221,24 @@ export class AuthController {
       hasSession: !!req.session,
       sessionKeys: Object.keys(req.session),
       fullSession: req.session,
-      cookies: req.headers.cookie
+      cookies: req.headers.cookie,
     });
 
     if (!userId) {
       console.error('❌ TFA session not found. Session data:', req.session);
-      res.status(401).json({ message: 'TFA session not found. Please login again.' });
-      return;
+      return sendApiResponse(res, 401, { message: 'TFA session not found. Please login again.' });
     }
 
     if (!code) {
-      res.status(400).json({ message: '2FA code is required' });
-      return;
+      return sendApiResponse(res, 400, { message: '2FA code is required' });
     }
 
     const user = await prisma.users.findUnique({
-      where: { id: BigInt(userId) }
+      where: { id: BigInt(userId) },
     });
 
     if (!user) {
-      res.status(404).json({ message: 'User not found' });
-      return;
+      return sendApiResponse(res, 404, { message: 'User not found' });
     }
 
     let verified = false;
@@ -241,15 +254,14 @@ export class AuthController {
         secret: user.tfa_secret,
         encoding: 'base32',
         token: code,
-        window: 2 // Allow 2 time steps before/after for clock skew
+        window: 2, // Allow 2 time steps before/after for clock skew
       });
     }
 
     if (!verified) {
-      res.status(401).json({ 
-        message: emailVerification.message || 'Invalid 2FA code'
+      return sendApiResponse(res, 401, {
+        message: emailVerification.message || 'Invalid 2FA code',
       });
-      return;
     }
 
     // Clear TFA session data
@@ -259,20 +271,23 @@ export class AuthController {
     await this.doLogin(req, res, user, remember);
   }
 
-  private async doLogin(req: Request, res: Response, user: any, _remember?: boolean): Promise<void> {
+  private async doLogin(
+    req: Request,
+    res: Response,
+    user: any,
+    _remember?: boolean
+  ): Promise<void> {
     const guard = user.role === 'user' ? 'user' : 'admin';
 
     // Authenticate with credentials if email and password are provided
     if (req.body.email || req.body.password) {
       if (!user.password) {
-        res.status(401).json({ message: 'Invalid credentials' });
-        return;
+        return sendApiResponse(res, 401, { message: 'Invalid credentials' });
       }
-      
+
       const isValid = await bcrypt.compare(req.body.password, user.password);
       if (!isValid) {
-        res.status(401).json({ message: 'Invalid credentials' });
-        return;
+        return sendApiResponse(res, 401, { message: 'Invalid credentials' });
       }
     }
 
@@ -284,37 +299,36 @@ export class AuthController {
     // Check number of organizations
     if (guard === 'user') {
       const teams = await prisma.teams.findMany({
-        where: { 
+        where: {
           user_id: user.id,
-          deleted_at: null
-        }
+          deleted_at: null,
+        },
       });
-      
+
       if (teams.length === 1 && teams[0]) {
         req.session.current_organization = teams[0].organization_id.toString();
       }
     }
 
     const redirectUrl = user.role === 'user' ? '/dashboard' : '/admin/dashboard';
-    
+
     // Save session and return cookie info
     req.session.save((err: Error | null) => {
       if (err) {
         console.error('Session save error:', err);
-        res.status(500).json({ message: 'Session error. Please try again.' });
-        return;
+        return sendApiResponse(res, 500, { message: 'Session error. Please try again.' });
       }
 
       // Get cookie information
       const sessionCookie = req.session.cookie;
-      
-      res.json({ 
-        message: 'Login successful', 
-        redirect: redirectUrl, 
-        user: { 
-          id: user.id.toString(), 
-          email: user.email, 
-          role: user.role 
+
+      return sendApiResponse(res, 200, {
+        message: 'Login successful',
+        redirect: redirectUrl,
+        user: {
+          id: user.id.toString(),
+          email: user.email,
+          role: user.role,
         },
         session: {
           sessionId: req.sessionID,
@@ -323,49 +337,59 @@ export class AuthController {
             expires: sessionCookie.expires,
             httpOnly: sessionCookie.httpOnly,
             secure: sessionCookie.secure,
-            sameSite: sessionCookie.sameSite
-          }
-        }
+            sameSite: sessionCookie.sameSite,
+          },
+        },
       });
     });
   }
 
   async handleLogin(req: Request, res: Response): Promise<void> {
     const { first_name, last_name, email, password, organization_name } = req.body;
-    
+
     const user = await this.userService.store({
       first_name,
       last_name,
       email,
       password,
-      organization_name
+      organization_name,
     });
-    
+
     const authService = new AuthService(user);
     await authService.authenticateSession({ email, password });
 
-    res.json({ message: 'Registration successful', redirect: '/dashboard', user });
+    return sendApiResponse(res, 200, {
+      message: 'Registration successful',
+      redirect: '/dashboard',
+      user,
+    });
   }
 
   async socialLogin(req: Request, res: Response): Promise<void> {
     const { type } = req.params;
-    
+
     try {
       const service = new SocialLoginService();
 
       if (type === 'google') {
         const redirectUrl = await service.getGoogleAuthUrl();
-        res.json({ message: 'Redirecting to Google', redirect: redirectUrl });
+        return sendApiResponse(res, 200, {
+          message: 'Redirecting to Google',
+          redirect: redirectUrl,
+        });
       } else if (type === 'facebook') {
         const redirectUrl = await service.getFacebookAuthUrl();
-        res.json({ message: 'Redirecting to Facebook', redirect: redirectUrl });
+        return sendApiResponse(res, 200, {
+          message: 'Redirecting to Facebook',
+          redirect: redirectUrl,
+        });
       } else {
-        res.status(400).json({ message: 'Invalid social login type' });
+        return sendApiResponse(res, 400, { message: 'Invalid social login type' });
       }
     } catch (error) {
-      res.status(500).json({ 
-        message: `${type} login not configured`, 
-        error: error instanceof Error ? error.message : 'Unknown error' 
+      res.status(500).json({
+        message: `${type} login not configured`,
+        error: error instanceof Error ? error.message : 'Unknown error',
       });
     }
   }
@@ -384,15 +408,15 @@ export class AuthController {
 
       req.session.userId = user.id.toString();
       req.session.userRole = user.role;
-      
+
       if (user.role === 'user') {
         const team = await prisma.teams.findFirst({
-          where: { 
+          where: {
             user_id: user.id,
-            deleted_at: null
-          }
+            deleted_at: null,
+          },
         });
-        
+
         if (team) {
           req.session.current_organization = team.organization_id.toString();
         }
@@ -402,22 +426,21 @@ export class AuthController {
       const userResponse = {
         id: user.id.toString(),
         email: user.email,
-        role: user.role
+        role: user.role,
       };
 
       // Save session and return cookie info
       req.session.save((err: Error | null) => {
         if (err) {
           console.error('Session save error:', err);
-          res.status(500).json({ message: 'Session error. Please try again.' });
-          return;
+          return sendApiResponse(res, 500, { message: 'Session error. Please try again.' });
         }
 
         const sessionCookie = req.session.cookie;
-        
-        res.json({ 
-          message: 'Facebook login successful', 
-          redirect: redirectUrl, 
+
+        return sendApiResponse(res, 200, {
+          message: 'Facebook login successful',
+          redirect: redirectUrl,
           user: userResponse,
           session: {
             sessionId: req.sessionID,
@@ -426,14 +449,17 @@ export class AuthController {
               expires: sessionCookie.expires,
               httpOnly: sessionCookie.httpOnly,
               secure: sessionCookie.secure,
-              sameSite: sessionCookie.sameSite
-            }
-          }
+              sameSite: sessionCookie.sameSite,
+            },
+          },
         });
       });
     } catch (error) {
       console.error('User registration failed:', error);
-      res.status(500).json({ message: 'Registration failed', error: error instanceof Error ? error.message : 'Unknown error' });
+      return sendApiResponse(res, 500, {
+        message: 'Registration failed',
+        error: error instanceof Error ? error.message : 'Unknown error',
+      });
     }
   }
 
@@ -451,15 +477,15 @@ export class AuthController {
 
       req.session.userId = user.id.toString();
       req.session.userRole = user.role;
-      
+
       if (user.role === 'user') {
         const team = await prisma.teams.findFirst({
-          where: { 
+          where: {
             user_id: user.id,
-            deleted_at: null
-          }
+            deleted_at: null,
+          },
         });
-        
+
         if (team) {
           req.session.current_organization = team.organization_id.toString();
         }
@@ -469,22 +495,21 @@ export class AuthController {
       const userResponse = {
         id: user.id.toString(),
         email: user.email,
-        role: user.role
+        role: user.role,
       };
 
       // Save session and return cookie info
       req.session.save((err: Error | null) => {
         if (err) {
           console.error('Session save error:', err);
-          res.status(500).json({ message: 'Session error. Please try again.' });
-          return;
+          return sendApiResponse(res, 500, { message: 'Session error. Please try again.' });
         }
 
         const sessionCookie = req.session.cookie;
-        
-        res.json({ 
-          message: 'Google login successful', 
-          redirect: redirectUrl, 
+
+        return sendApiResponse(res, 200, {
+          message: 'Google login successful',
+          redirect: redirectUrl,
           user: userResponse,
           session: {
             sessionId: req.sessionID,
@@ -493,22 +518,35 @@ export class AuthController {
               expires: sessionCookie.expires,
               httpOnly: sessionCookie.httpOnly,
               secure: sessionCookie.secure,
-              sameSite: sessionCookie.sameSite
-            }
-          }
+              sameSite: sessionCookie.sameSite,
+            },
+          },
         });
       });
     } catch (error) {
       console.error('User registration failed:', error);
-      res.status(500).json({ message: 'Registration failed', error: error instanceof Error ? error.message : 'Unknown error' });
+      return sendApiResponse(res, 500, {
+        message: 'Registration failed',
+        error: error instanceof Error ? error.message : 'Unknown error',
+      });
     }
   }
 
   async showRegistrationForm(_req: Request, res: Response): Promise<void> {
-    const keys = ['logo', 'company_name', 'address', 'email', 'phone', 'socials', 'trial_period', 'allow_facebook_login', 'allow_google_login'];
-    
+    const keys = [
+      'logo',
+      'company_name',
+      'address',
+      'email',
+      'phone',
+      'socials',
+      'trial_period',
+      'allow_facebook_login',
+      'allow_google_login',
+    ];
+
     const settings = await prisma.settings.findMany({
-      where: { key: { in: keys } }
+      where: { key: { in: keys } },
     });
 
     const companyConfig: Record<string, string> = {};
@@ -518,23 +556,21 @@ export class AuthController {
       }
     });
 
-    res.json({ page: 'register', companyConfig });
+    return sendApiResponse(res, 200, { page: 'register', companyConfig });
   }
 
   async handleRegistration(req: Request, res: Response): Promise<void> {
     const { first_name, last_name, email, password, organization_name } = req.body;
-    
+
     // Validate input
     if (!first_name || !last_name || !email || !password || !organization_name) {
-      res.status(400).json({ message: 'All fields are required' });
-      return;
+      return sendApiResponse(res, 400, { message: 'All fields are required' });
     }
 
     // Validate email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
-      res.status(400).json({ message: 'Invalid email format' });
-      return;
+      return sendApiResponse(res, 400, { message: 'Invalid email format' });
     }
 
     try {
@@ -543,51 +579,52 @@ export class AuthController {
         last_name,
         email,
         password,
-        organization_name
+        organization_name,
       });
-    
-    const authService = new AuthService(user);
-    await authService.authenticateSession({ email, password });
 
-    // Check if email verification is enabled
-    const config = await prisma.settings.findUnique({
-      where: { key: 'verify_email' }
-    });
+      const authService = new AuthService(user);
+      await authService.authenticateSession({ email, password });
 
-    if (config?.value === '1') {
-      // Send email verification code
-      const { EmailVerificationService } = await import('../services/EmailVerificationService.js');
-      const verificationService = new EmailVerificationService();
-      
-      const codeSent = await verificationService.sendVerificationCode(user.id, user.email);
-      
-      if (codeSent) {
-        console.log(`📧 Email verification code sent to ${user.email}`);
-        
-        // Store verification status in session
-        req.session.emailVerificationPending = true;
-        req.session.verificationEmail = user.email;
-        
-        // Convert BigInt fields to strings for JSON serialization
-        const userResponse = {
-          id: user.id.toString(),
-          email: user.email,
-          first_name: user.first_name,
-          last_name: user.last_name,
-          role: user.role
-        };
+      // Check if email verification is enabled
+      const config = await prisma.settings.findUnique({
+        where: { key: 'verify_email' },
+      });
 
-        res.json({ 
-          message: 'Registration successful. Please verify your email.', 
-          redirect: '/verify-email',
-          requiresVerification: true,
-          user: userResponse 
-        });
-        return;
-      } else {
-        console.error('Failed to send verification email');
+      if (config?.value === '1') {
+        // Send email verification code
+        const { EmailVerificationService } = await import(
+          '../services/EmailVerificationService.js'
+        );
+        const verificationService = new EmailVerificationService();
+
+        const codeSent = await verificationService.sendVerificationCode(user.id, user.email);
+
+        if (codeSent) {
+          console.log(`📧 Email verification code sent to ${user.email}`);
+
+          // Store verification status in session
+          req.session.emailVerificationPending = true;
+          req.session.verificationEmail = user.email;
+
+          // Convert BigInt fields to strings for JSON serialization
+          const userResponse = {
+            id: user.id.toString(),
+            email: user.email,
+            first_name: user.first_name,
+            last_name: user.last_name,
+            role: user.role,
+          };
+
+          return sendApiResponse(res, 200, {
+            message: 'Registration successful. Please verify your email.',
+            redirect: '/verify-email',
+            requiresVerification: true,
+            user: userResponse,
+          });
+        } else {
+          console.error('Failed to send verification email');
+        }
       }
-    }
 
       // Convert BigInt fields to strings for JSON serialization
       const userResponse = {
@@ -595,19 +632,22 @@ export class AuthController {
         email: user.email,
         first_name: user.first_name,
         last_name: user.last_name,
-        role: user.role
+        role: user.role,
       };
 
-      res.json({ message: 'Registration successful', redirect: '/dashboard', user: userResponse });
+      return sendApiResponse(res, 200, {
+        message: 'Registration successful',
+        redirect: '/dashboard',
+        user: userResponse,
+      });
     } catch (error: any) {
       console.error('Registration error:', error);
-      
+
       if (error.message === 'Email already exists') {
-        res.status(409).json({ message: 'An account with this email already exists' });
-        return;
+        return sendApiResponse(res, 409, { message: 'An account with this email already exists' });
       }
-      
-      res.status(500).json({ message: 'Registration failed. Please try again.' });
+
+      return sendApiResponse(res, 500, { message: 'Registration failed. Please try again.' });
     }
   }
 
@@ -628,15 +668,14 @@ export class AuthController {
     const result = verificationService.verifyCode(email, code);
 
     if (!result.valid) {
-      res.status(401).json({ message: result.message });
-      return;
+      return sendApiResponse(res, 401, { message: result.message });
     }
 
     // Update user's email_verified_at
     if (result.userId) {
       await prisma.users.update({
         where: { id: result.userId },
-        data: { email_verified_at: new Date() }
+        data: { email_verified_at: new Date() },
       });
 
       console.log(`✅ Email verified for user ${result.userId}`);
@@ -646,9 +685,9 @@ export class AuthController {
     delete req.session.emailVerificationPending;
     delete req.session.verificationEmail;
 
-    res.json({ 
-      message: 'Email verified successfully', 
-      redirect: '/dashboard' 
+    return sendApiResponse(res, 200, {
+      message: 'Email verified successfully',
+      redirect: '/dashboard',
     });
   }
 
@@ -659,22 +698,19 @@ export class AuthController {
     const { email } = req.body;
 
     if (!email) {
-      res.status(400).json({ message: 'Email is required' });
-      return;
+      return sendApiResponse(res, 400, { message: 'Email is required' });
     }
 
     const user = await prisma.users.findFirst({
-      where: { email: email.toLowerCase() }
+      where: { email: email.toLowerCase() },
     });
 
     if (!user) {
-      res.status(404).json({ message: 'User not found' });
-      return;
+      return sendApiResponse(res, 404, { message: 'User not found' });
     }
 
     if (user.email_verified_at) {
-      res.status(400).json({ message: 'Email already verified' });
-      return;
+      return sendApiResponse(res, 400, { message: 'Email already verified' });
     }
 
     const { EmailVerificationService } = await import('../services/EmailVerificationService.js');
@@ -683,9 +719,9 @@ export class AuthController {
     const sent = await verificationService.resendCode(email);
 
     if (sent) {
-      res.json({ message: 'Verification code resent successfully' });
+      return sendApiResponse(res, 200, { message: 'Verification code resent successfully' });
     } else {
-      res.status(500).json({ message: 'Failed to resend verification code' });
+      return sendApiResponse(res, 500, { message: 'Failed to resend verification code' });
     }
   }
 
@@ -693,29 +729,38 @@ export class AuthController {
     const { uuid } = req.params;
 
     const invite = await prisma.team_invites.findFirst({
-      where: { code: uuid }
+      where: { code: uuid },
     });
 
     if (!invite) {
-      res.status(404).json({ message: 'Invite not found', redirect: '/login' });
-      return;
+      return sendApiResponse(res, 404, { message: 'Invite not found', redirect: '/login' });
     }
 
     const organization = await prisma.organizations.findUnique({
-      where: { id: invite.organization_id }
+      where: { id: invite.organization_id },
     });
 
     const user = await prisma.users.findFirst({
       where: {
         email: invite.email,
-        role: 'user'
-      }
+        role: 'user',
+      },
     });
 
-    const keys = ['logo', 'company_name', 'address', 'email', 'phone', 'socials', 'trial_period', 'allow_facebook_login', 'allow_google_login'];
-    
+    const keys = [
+      'logo',
+      'company_name',
+      'address',
+      'email',
+      'phone',
+      'socials',
+      'trial_period',
+      'allow_facebook_login',
+      'allow_google_login',
+    ];
+
     const settings = await prisma.settings.findMany({
-      where: { key: { in: keys } }
+      where: { key: { in: keys } },
     });
 
     const companyConfig: Record<string, string> = {};
@@ -725,13 +770,13 @@ export class AuthController {
       }
     });
 
-    res.json({
+    return sendApiResponse(res, 200, {
       page: 'invite',
       organization,
       user,
       invite,
       code: uuid,
-      companyConfig
+      companyConfig,
     });
   }
 
@@ -740,34 +785,38 @@ export class AuthController {
     const userId = req.session.userId;
 
     if (!userId) {
-      res.status(401).json({ message: 'Authentication required', redirect: '/login' });
-      return;
+      return sendApiResponse(res, 401, { message: 'Authentication required', redirect: '/login' });
     }
 
     const invite = await prisma.team_invites.findFirst({
-      where: { code: inviteCode }
+      where: { code: inviteCode },
     });
 
     if (!invite) {
-      res.status(404).json({ message: 'Invalid invite code', redirect: '/login' });
-      return;
+      return sendApiResponse(res, 404, { message: 'Invalid invite code', redirect: '/login' });
     }
 
-    await new TeamService().store({
-      organization_id: invite.organization_id,
-      user_id: userId,
-      role: 'agent',
-      status: 'active'
-    }, userId);
+    await new TeamService().store(
+      {
+        organization_id: invite.organization_id,
+        user_id: userId,
+        role: 'agent',
+        status: 'active',
+      },
+      userId
+    );
 
-    res.json({ message: 'Invite accepted successfully', redirect: '/dashboard' });
+    return sendApiResponse(res, 200, {
+      message: 'Invite accepted successfully',
+      redirect: '/dashboard',
+    });
   }
 
   async showForgotForm(_req: Request, res: Response): Promise<void> {
     const keys = ['logo', 'company_name', 'address', 'email', 'phone', 'socials', 'trial_period'];
-    
+
     const settings = await prisma.settings.findMany({
-      where: { key: { in: keys } }
+      where: { key: { in: keys } },
     });
 
     const companyConfig: Record<string, string> = {};
@@ -777,20 +826,22 @@ export class AuthController {
       }
     });
 
-    res.json({ page: 'forgot-password', companyConfig });
+    return sendApiResponse(res, 200, { page: 'forgot-password', companyConfig });
   }
 
   async createPasswordResetToken(req: Request, res: Response): Promise<void> {
     const { email } = req.body as PasswordResetRequestBody;
 
     if (!email) {
-      res.status(400).json({ message: 'Email is required' });
-      return;
+      return sendApiResponse(res, 400, { message: 'Email is required' });
     }
 
     await new PasswordResetService().generateResetLink(email);
 
-    res.json({ message: 'Password reset link sent to your email', status: 'success' });
+    return sendApiResponse(res, 200, {
+      message: 'Password reset link sent to your email',
+      status: 'success',
+    });
   }
 
   async showResetForm(req: Request, res: Response): Promise<void> {
@@ -799,14 +850,16 @@ export class AuthController {
     const isValid = await new PasswordResetService().verifyResetCode(email, token);
 
     if (!isValid) {
-      res.status(401).json({ message: 'Invalid or expired reset token', redirect: '/login' });
-      return;
+      return sendApiResponse(res, 401, {
+        message: 'Invalid or expired reset token',
+        redirect: '/login',
+      });
     }
 
     const keys = ['logo', 'company_name', 'address', 'email', 'phone', 'socials', 'trial_period'];
-    
+
     const settings = await prisma.settings.findMany({
-      where: { key: { in: keys } }
+      where: { key: { in: keys } },
     });
 
     const companyConfig: Record<string, string> = {};
@@ -816,27 +869,28 @@ export class AuthController {
       }
     });
 
-    res.json({ page: 'reset-password', companyConfig, email, token });
+    return sendApiResponse(res, 200, { page: 'reset-password', companyConfig, email, token });
   }
 
   async resetPassword(req: Request, res: Response): Promise<void> {
     const { email, token, password } = req.body;
-    
+
     if (!email || !token || !password) {
-      res.status(400).json({ message: 'Email, token, and password are required' });
-      return;
+      return sendApiResponse(res, 400, { message: 'Email, token, and password are required' });
     }
 
     await new PasswordResetService().resetPassword({
       email,
       token,
-      password
+      password,
     });
 
-    res.json({ message: 'Password reset successful', status: 'success', redirect: '/login' });
+    return sendApiResponse(res, 200, {
+      message: 'Password reset successful',
+      status: 'success',
+      redirect: '/login',
+    });
   }
-
-
 
   async logout(req: Request, res: Response): Promise<void> {
     // Get user info from session before destroying it
@@ -847,8 +901,7 @@ export class AuthController {
     // Check if user is authenticated
     if (!userId) {
       console.log('⚠️ Logout attempt without active session');
-      res.status(401).json({ message: 'No active session found', redirect: '/login' });
-      return;
+      return sendApiResponse(res, 401, { message: 'No active session found', redirect: '/login' });
     }
 
     // Log the logout action
@@ -856,21 +909,21 @@ export class AuthController {
       userId,
       userRole,
       sessionId,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     });
 
     // Optionally, fetch user details for more detailed logging
     try {
       const user = await prisma.users.findUnique({
         where: { id: BigInt(userId) },
-        select: { id: true, email: true, role: true }
+        select: { id: true, email: true, role: true },
       });
 
       if (user) {
         console.log('✅ Logout confirmed for user:', {
           id: user.id.toString(),
           email: user.email,
-          role: user.role
+          role: user.role,
         });
       }
     } catch (error) {
@@ -881,11 +934,10 @@ export class AuthController {
     req.session.destroy((err: any) => {
       if (err) {
         console.error('❌ Session destruction error:', err);
-        res.status(500).json({ message: 'Logout failed', error: err.message });
-        return;
+        return sendApiResponse(res, 500, { message: 'Logout failed', error: err.message });
       }
       console.log('✅ Session destroyed successfully for user:', userId);
-      res.json({ message: 'Logout successful', redirect: '/login' });
+      return sendApiResponse(res, 200, { message: 'Logout successful', redirect: '/login' });
     });
   }
 }

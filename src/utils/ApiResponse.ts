@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Response } from 'express';
 
 export interface ApiResponseStructure<T = any> {
@@ -122,3 +123,35 @@ export const sendCreated = <T>(
 export const sendNoContent = (res: Response): Response => {
   return res.status(204).send();
 };
+
+class ApiResponse {
+  statusCode: number;
+  data: any;
+  message: string;
+  success: boolean;
+  errors: any[];
+
+  constructor(
+    statusCode: number,
+    data: any = null,
+    message: string = 'Success',
+    errors: any[] = []
+  ) {
+    this.statusCode = statusCode;
+    this.data = data;
+    this.message = message;
+    this.success = statusCode < 400;
+    this.errors = errors;
+  }
+}
+
+export const sendApiResponse = (
+  res: any,
+  status: number,
+  data: any = null,
+  message: string = '',
+  errors: any[] = []
+) => {
+  return res.status(status).json(new ApiResponse(status, data, message, errors));
+};
+export { ApiResponse };

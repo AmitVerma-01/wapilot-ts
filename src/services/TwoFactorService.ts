@@ -6,7 +6,10 @@ export class TwoFactorService extends BaseService {
   /**
    * Generate a new 2FA secret for a user
    */
-  async generateSecret(userEmail: string, appName: string = 'WAPilot'): Promise<{
+  async generateSecret(
+    userEmail: string,
+    appName: string = 'WAPilot'
+  ): Promise<{
     secret: string;
     qrCode: string;
     otpauthUrl: string;
@@ -14,7 +17,7 @@ export class TwoFactorService extends BaseService {
     // Generate secret
     const secret = speakeasy.generateSecret({
       name: `${appName} (${userEmail})`,
-      length: 32
+      length: 32,
     });
 
     // Generate QR code
@@ -23,7 +26,7 @@ export class TwoFactorService extends BaseService {
     return {
       secret: secret.base32,
       qrCode,
-      otpauthUrl: secret.otpauth_url!
+      otpauthUrl: secret.otpauth_url!,
     };
   }
 
@@ -35,7 +38,7 @@ export class TwoFactorService extends BaseService {
       secret,
       encoding: 'base32',
       token: code,
-      window: 2 // Allow 2 time steps before/after for clock skew
+      window: 2, // Allow 2 time steps before/after for clock skew
     });
   }
 
@@ -48,8 +51,8 @@ export class TwoFactorService extends BaseService {
       data: {
         tfa: 1,
         tfa_secret: secret,
-        updated_at: new Date()
-      }
+        updated_at: new Date(),
+      },
     });
   }
 
@@ -62,8 +65,8 @@ export class TwoFactorService extends BaseService {
       data: {
         tfa: 0,
         tfa_secret: null,
-        updated_at: new Date()
-      }
+        updated_at: new Date(),
+      },
     });
   }
 
@@ -73,7 +76,7 @@ export class TwoFactorService extends BaseService {
   async is2FAEnabled(userId: bigint): Promise<boolean> {
     const user = await this.db.users.findUnique({
       where: { id: userId },
-      select: { tfa: true }
+      select: { tfa: true },
     });
 
     return user?.tfa === 1;

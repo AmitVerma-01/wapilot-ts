@@ -17,19 +17,19 @@ export class EmailTemplateService {
     try {
       const templatePath = join(this.templatesPath, `${templateName}.html`);
       const template = await readFile(templatePath, 'utf-8');
-      
+
       // Cache the template
       this.templateCache.set(templateName, template);
-      
+
       console.log(`✅ Loaded email template: ${templateName}`);
       return template;
     } catch (error) {
       console.warn(`⚠️  Template file not found: ${templateName}.html, using fallback`);
-      
+
       if (fallbackTemplate) {
         return fallbackTemplate;
       }
-      
+
       throw new Error(`Template ${templateName} not found and no fallback provided`);
     }
   }
@@ -39,12 +39,12 @@ export class EmailTemplateService {
    */
   replacePlaceholders(template: string, data: Record<string, string>): string {
     let result = template;
-    
+
     for (const [key, value] of Object.entries(data)) {
       const placeholder = `{{${key}}}`;
       result = result.replace(new RegExp(placeholder, 'g'), value);
     }
-    
+
     return result;
   }
 

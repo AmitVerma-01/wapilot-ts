@@ -704,7 +704,6 @@ CREATE TABLE `pages` (
 
 -- CreateTable
 CREATE TABLE `password_reset_tokens` (
-    `id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     `email` VARCHAR(191) NOT NULL,
     `token` VARCHAR(191) NOT NULL,
     `created_at` TIMESTAMP(0) NULL

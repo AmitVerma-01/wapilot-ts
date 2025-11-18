@@ -9,9 +9,7 @@ describe('Auth API Integration Tests', () => {
 
   describe('GET /api/auth/login', () => {
     it('should return login form with company config', async () => {
-      const response = await request(BASE_URL)
-        .get('/api/auth/login')
-        .expect(200);
+      const response = await request(BASE_URL).get('/api/auth/login').expect(200);
 
       expect(response.body).toHaveProperty('page', 'login');
       expect(response.body).toHaveProperty('companyConfig');
@@ -27,7 +25,7 @@ describe('Auth API Integration Tests', () => {
           last_name: 'User',
           email: testEmail,
           password: testPassword,
-          organization_name: 'Test Organization'
+          organization_name: 'Test Organization',
         })
         .expect(200);
 
@@ -38,9 +36,7 @@ describe('Auth API Integration Tests', () => {
 
   describe('POST /api/auth/logout', () => {
     it('should logout successfully', async () => {
-      const response = await request(BASE_URL)
-        .post('/api/auth/logout')
-        .expect(200);
+      const response = await request(BASE_URL).post('/api/auth/logout').expect(200);
 
       expect(response.body).toHaveProperty('message', 'Logout successful');
     });

@@ -5,9 +5,9 @@ import { Request, Response, NextFunction } from 'express';
  */
 export const requireAuth = (req: Request, res: Response, next: NextFunction): void => {
   if (!req.session || !req.session.userId) {
-    res.status(401).json({ 
-      message: 'Authentication required', 
-      redirect: '/login' 
+    res.status(401).json({
+      message: 'Authentication required',
+      redirect: '/login',
     });
     return;
   }
@@ -19,16 +19,16 @@ export const requireAuth = (req: Request, res: Response, next: NextFunction): vo
  */
 export const requireAdmin = (req: Request, res: Response, next: NextFunction): void => {
   if (!req.session || !req.session.userId) {
-    res.status(401).json({ 
-      message: 'Authentication required', 
-      redirect: '/login' 
+    res.status(401).json({
+      message: 'Authentication required',
+      redirect: '/login',
     });
     return;
   }
 
   if (req.session.userRole !== 'admin') {
-    res.status(403).json({ 
-      message: 'Admin access required' 
+    res.status(403).json({
+      message: 'Admin access required',
     });
     return;
   }
@@ -42,16 +42,16 @@ export const requireAdmin = (req: Request, res: Response, next: NextFunction): v
 export const requireRole = (role: string) => {
   return (req: Request, res: Response, next: NextFunction): void => {
     if (!req.session || !req.session.userId) {
-      res.status(401).json({ 
-        message: 'Authentication required', 
-        redirect: '/login' 
+      res.status(401).json({
+        message: 'Authentication required',
+        redirect: '/login',
       });
       return;
     }
 
     if (req.session.userRole !== role) {
-      res.status(403).json({ 
-        message: `${role} access required` 
+      res.status(403).json({
+        message: `${role} access required`,
       });
       return;
     }
