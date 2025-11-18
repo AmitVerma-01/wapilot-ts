@@ -1,6 +1,5 @@
 import { BaseService } from './BaseService';
-import { users, organizations, teams, subscriptions, settings } from '../generated/client';
-import bcrypt from 'bcrypt';
+import { users } from '../generated/client';
 
 export interface SocialLoginConfig {
     client_id: string;
@@ -42,6 +41,19 @@ export class SocialLoginService extends BaseService {
      * Get Google OAuth configuration
      */
     async getGoogleConfig(): Promise<GoogleLoginConfig> {
+        const baseUrl = process.env.APP_URL || 'http://localhost:3000';
+        
+        // Check environment variables first
+        if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
+            return {
+                client_id: process.env.GOOGLE_CLIENT_ID,
+                client_secret: process.env.GOOGLE_CLIENT_SECRET,
+                redirect_uri: `${baseUrl}/api/auth/auth/google/callback`,
+                scope: ['profile', 'email']
+            };
+        }
+
+        // Fallback to database configuration
         const setting = await this.db.settings.findFirst({
             where: { key: 'google_login' }
         });
@@ -51,12 +63,11 @@ export class SocialLoginService extends BaseService {
         }
 
         const metadata = JSON.parse(setting.value);
-        const baseUrl = process.env.APP_URL || 'http://localhost:3000';
 
         return {
             client_id: metadata.client_id || '',
             client_secret: metadata.client_secret || '',
-            redirect_uri: `${baseUrl}/auth/google/callback`,
+            redirect_uri: `${baseUrl}/api/auth/auth/google/callback`,
             scope: metadata.scope || ['profile', 'email']
         };
     }
@@ -65,6 +76,19 @@ export class SocialLoginService extends BaseService {
      * Get Facebook OAuth configuration
      */
     async getFacebookConfig(): Promise<FacebookLoginConfig> {
+        const baseUrl = process.env.APP_URL || 'http://localhost:3000';
+        
+        // Check environment variables first
+        if (process.env.FACEBOOK_APP_ID && process.env.FACEBOOK_APP_SECRET) {
+            return {
+                client_id: process.env.FACEBOOK_APP_ID,
+                client_secret: process.env.FACEBOOK_APP_SECRET,
+                redirect_uri: `${baseUrl}/api/auth/auth/facebook/callback`,
+                scope: ['email', 'public_profile']
+            };
+        }
+
+        // Fallback to database configuration
         const setting = await this.db.settings.findFirst({
             where: { key: 'facebook_login' }
         });
@@ -74,14 +98,12 @@ export class SocialLoginService extends BaseService {
         }
 
         const metadata = JSON.parse(setting.value);
-        const baseUrl = process.env.APP_URL || 'http://localhost:3000';
 
         return {
-            client_id: metadata.client_id || '',
-            client_secret: metadata.client_secret || '',
-            redirect_uri: `${baseUrl}/auth/facebook/callback`,
-            scope: metadata.scope || ['email', 'public_profile'],
-            fields: metadata.fields || ['id', 'name', 'email', 'picture']
+            client_id: metadata.client_id || metadata.app_id || '',
+            client_secret: metadata.client_secret || metadata.app_secret || '',
+            redirect_uri: `${baseUrl}/api/auth/auth/facebook/callback`,
+            scope: metadata.scope || ['email', 'public_profile']
         };
     }
 

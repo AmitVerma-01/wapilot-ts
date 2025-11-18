@@ -1,6 +1,8 @@
 import { BaseService } from './BaseService';
 import { users, organizations, teams, subscriptions, settings, Prisma } from '../generated/client';
 import bcrypt from 'bcrypt';
+import crypto from 'crypto';
+import { EmailService } from './EmailService';
 
 export interface CreateUserRequest {
     first_name: string;
@@ -132,7 +134,19 @@ export class UserService extends BaseService {
      * Create a new user
      */
     async store(request: CreateUserRequest, createdBy?: bigint): Promise<users> {
-        return await this.transaction(async (tx) => {
+        const newUser = await this.transaction(async (tx) => {
+            // Check if email already exists
+            const existingUser = await tx.users.findFirst({
+                where: {
+                    email: request.email,
+                    deleted_at: null
+                }
+            });
+
+            if (existingUser) {
+                throw new Error('Email already exists');
+            }
+
             // Determine role
             const role = this.role === 'user' ? 'user' : await this.getRoleNameFromUuid(request.role || '');
 
@@ -229,18 +243,49 @@ export class UserService extends BaseService {
                 });
             }
 
-            // Send registration email
-            console.log(`Registration email sent to ${newUser.email}`);
-            // TODO: Implement email sending
-            // const emailService = new EmailService();
-            // await emailService.createEmailFromTemplate(
-            //     'Registration',
-            //     newUser.email,
-            //     { firstName: newUser.first_name }
-            // );
-
             return newUser;
         });
+        
+        // Send registration email OUTSIDE transaction to avoid timeout
+        try {
+            console.log(`Sending registration email to ${newUser.email}`);
+            const emailService = new EmailService();
+            const templateService = new (await import('./EmailTemplateService.js')).EmailTemplateService();
+            
+            const fallbackTemplate = `
+                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+                    <h2 style="color: #333;">Welcome to Our Platform!</h2>
+                    <p>Hello {{FIRST_NAME}},</p>
+                    <p>Your account has been successfully created.</p>
+                    <p>Email: <strong>{{EMAIL}}</strong></p>
+                    <p>Organization: <strong>{{ORGANIZATION}}</strong></p>
+                    <p>You can now log in and start using our services.</p>
+                </div>
+            `;
+            
+            const template = await templateService.loadTemplate('registration-welcome', fallbackTemplate);
+            const message = templateService.replacePlaceholders(template, {
+                FIRST_NAME: newUser.first_name,
+                EMAIL: newUser.email,
+                ORGANIZATION: request.organization_name || 'N/A',
+                LOGIN_URL: process.env.APP_URL || 'http://localhost:3000'
+            });
+            
+            const emailLog = await emailService.store({
+                recipient: newUser.email,
+                subject: 'Welcome to Our Platform',
+                message
+            });
+            
+            // Send the email immediately
+            await emailService.sendEmail(emailLog);
+            console.log(`✅ Registration email sent to ${newUser.email}`);
+        } catch (emailError) {
+            // Log email error but don't fail registration
+            console.error('Failed to send registration email:', emailError);
+        }
+        
+        return newUser;
     }
 
     /**

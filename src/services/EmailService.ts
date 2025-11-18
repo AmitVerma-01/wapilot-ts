@@ -230,28 +230,41 @@ export class EmailService extends BaseService {
     }
 
     /**
-     * Send email (placeholder for actual email sending logic)
+     * Send email using EmailProviderService
      */
     async sendEmail(emailLog: email_logs): Promise<boolean> {
         try {
-            // TODO: Implement actual email sending logic using your preferred email service
-            // This could be SMTP, SES, SendGrid, etc.
+            const { EmailProviderService } = await import('./EmailProviderService.js');
+            const emailProvider = new EmailProviderService();
 
-            console.log(`Sending email to: ${emailLog.recipient}`);
-            console.log(`Subject: ${emailLog.subject}`);
+            const result = await emailProvider.send({
+                to: emailLog.recipient,
+                subject: emailLog.subject,
+                html: emailLog.message,
+            });
 
-            // Simulate email sending
-            await new Promise(resolve => setTimeout(resolve, 1000));
-
-            // Update status to sent
-            await this.updateEmailStatus(emailLog.id, 'sent');
-
-            return true;
+            if (result.success) {
+                // Update status to sent
+                await this.updateEmailStatus(emailLog.id, 'sent', { 
+                    messageId: result.messageId,
+                    sentAt: new Date().toISOString()
+                });
+                return true;
+            } else {
+                // Update status to failed
+                await this.updateEmailStatus(emailLog.id, 'failed', { 
+                    error: result.error 
+                });
+                return false;
+            }
         } catch (error) {
-            console.error('Error sending email:', error);
+            const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+            console.error('Error sending email:', errorMessage);
 
             // Update status to failed
-            await this.updateEmailStatus(emailLog.id, 'failed', { error: error.message });
+            await this.updateEmailStatus(emailLog.id, 'failed', { 
+                error: errorMessage 
+            });
 
             return false;
         }

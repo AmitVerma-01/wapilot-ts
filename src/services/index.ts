@@ -11,6 +11,8 @@ export { SubscriptionService } from './SubscriptionService';
 export { BillingService } from './BillingService';
 export { RoleService } from './RoleService';
 export { SocialLoginService } from './SocialLoginService';
+export { TwoFactorService } from './TwoFactorService';
+export { TwoFactorEmailService } from './TwoFactorEmailService';
 
 // Communication Services
 export { ContactService } from './ContactService';

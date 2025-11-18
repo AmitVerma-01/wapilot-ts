@@ -1,5 +1,6 @@
 import { PrismaClient } from '../generated/client';
 import prisma from '../config/db';
+import crypto from 'crypto';
 
 export abstract class BaseService {
     protected db: PrismaClient;

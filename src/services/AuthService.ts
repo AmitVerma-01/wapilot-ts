@@ -48,7 +48,7 @@ export class AuthService extends BaseService {
 
             // Generate JWT token
             const token = jwt.sign(
-                { userId: user.id, email: user.email, role: user.role },
+                { userId: user.id.toString(), email: user.email, role: user.role },
                 process.env.JWT_SECRET || 'default-secret',
                 { expiresIn: '24h' }
             );

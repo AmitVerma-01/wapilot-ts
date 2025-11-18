@@ -306,8 +306,8 @@ export class AutoReplyService extends BaseService {
         const normalizedTrigger = trigger.trim();
 
         if (criteria === 'exact match') {
-            // Check for Arabic characters
-            const hasArabic = /[\p{Arabic}]/u.test(receivedMessage + normalizedTrigger);
+            // Check for Arabic characters (Unicode range for Arabic: \u0600-\u06FF)
+            const hasArabic = /[\u0600-\u06FF]/.test(receivedMessage + normalizedTrigger);
 
             if (hasArabic) {
                 return receivedMessage === ` ${normalizedTrigger}`;
@@ -316,7 +316,7 @@ export class AutoReplyService extends BaseService {
             }
         } else if (criteria === 'contains') {
             const triggerWords = normalizedTrigger.split(' ');
-            const hasArabic = /[\p{Arabic}]/u.test(receivedMessage + normalizedTrigger);
+            const hasArabic = /[\u0600-\u06FF]/.test(receivedMessage + normalizedTrigger);
 
             if (hasArabic) {
                 // For Arabic text, use simple string matching
